@@ -112,7 +112,13 @@ beforeEach(function () {
         $this->groups[] = new GroupStub(
             id: $id,
             title: $title,
-            meetings: [new MeetingStub(id: $id + 10000, name: $title, day: (int) $day, time: $time)],
+            meetings: [new MeetingStub(
+                id: $id + 10000,
+                name: $title,
+                url: 'https://example.test/meetings/' . ($id + 10000),
+                day: (int) $day,
+                time: $time,
+            )],
             contacts: $contacts,
             link: 'https://example.test/groups/' . $id,
         );
@@ -934,6 +940,52 @@ describe('groups from Unity', function () {
 
         expect($row['day'])->toContain(',')
             ->and($row['time'])->toBe('19:00, 20:30');
+    });
+
+    // TSML groups have no public page, so the name links to a meeting.
+    it("links a group to its first meeting, not the group's own page", function () {
+        $this->groups[] = new GroupStub(
+            id: 602,
+            title: 'Two Meeting Group',
+            meetings: [
+                new MeetingStub(id: 1, url: 'https://example.test/meetings/monday', day: 1, time: '19:00'),
+                new MeetingStub(id: 2, url: 'https://example.test/meetings/thursday', day: 4, time: '20:30'),
+            ],
+            link: 'https://example.test/groups/602',
+        );
+
+        expect(statusMeetingsData($this->page)[0]['meeting_url'])->toBe('https://example.test/meetings/monday');
+
+        $html = captureOutput(fn () => $this->page->renderAdminPage());
+
+        expect($html)->toContain('href="https://example.test/meetings/monday"')
+            ->and($html)->not->toContain('https://example.test/meetings/thursday')
+            ->and($html)->not->toContain('https://example.test/groups/602');
+    });
+
+    it('skips a first meeting with no URL for the next one that has one', function () {
+        $this->groups[] = new GroupStub(
+            id: 603,
+            title: 'Patchy Group',
+            meetings: [
+                new MeetingStub(id: 1, day: 1, time: '19:00'),
+                new MeetingStub(id: 2, url: 'https://example.test/meetings/second', day: 4, time: '20:30'),
+            ],
+        );
+
+        expect(statusMeetingsData($this->page)[0]['meeting_url'])->toBe('https://example.test/meetings/second');
+    });
+
+    it('shows the name of a group with no meetings without a link', function () {
+        $this->groups[] = new GroupStub(id: 604, title: 'Linkless Group', link: 'https://example.test/groups/604');
+
+        expect(statusMeetingsData($this->page)[0]['meeting_url'])->toBe('');
+
+        $html = captureOutput(fn () => $this->page->renderAdminPage());
+
+        expect($html)->toContain('Linkless Group')
+            ->and($html)->not->toContain('https://example.test/groups/604')
+            ->and($html)->not->toMatch('/<a [^>]*>\s*Linkless Group\s*<\/a>/');
     });
 
     it('shows a dash for a group with no meetings', function () {
