@@ -47,6 +47,19 @@ add_filter('map_meta_cap', function ($caps, $cap, $user_id, $args) {
     return $caps;
 }, 1, 4);
 
+// Show TSML's group post type in wp-admin so groups can be inspected and
+// edited directly. Admin only: the front end keeps TSML's own registration.
+if (is_admin()) {
+    add_filter('register_post_type_args', function ($args, $post_type) {
+        if ($post_type === 'tsml_group') {
+            $args['show_ui'] = true;
+            $args['show_in_menu'] = true;
+        }
+
+        return $args;
+    }, 100, 2);
+}
+
 // Define plugin constants
 // Get version from plugin header to maintain single source of truth
 if (!function_exists('get_plugin_data')) {
@@ -90,6 +103,12 @@ spl_autoload_register(function ($class) {
         error_log('Confur Autoloader Fatal Error: ' . $e->getMessage());
     }
 });
+
+// Keep answer slugs (each page's credential) out of REST, sitemaps, listings
+// and redirects. Registered here, unconditionally, rather than in
+// Plugin::init(): that waits on unity/loaded, and these must hold even when
+// Unity is missing or Confur fails to boot.
+\Confur\Security\AnswerPrivacy::register();
 
 // Grant the administrator role the answer capabilities. Plugin::activate()
 // existed but was never hooked up, so on a fresh install nothing granted them.

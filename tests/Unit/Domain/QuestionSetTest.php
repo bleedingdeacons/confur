@@ -133,9 +133,9 @@ it('falls back to the default when the filter returns nonsense', function () {
 
 it('matches the bundled ACF field group', function () {
     // Every answer the set asks for needs an ACF field to be stored in, and
-    // a field with no question is never shown. setup/Acf_Answers.json is
+    // a field with no question is never shown. setup/confur_v3_0.json is
     // imported by hand, so this is the only thing keeping the two in step.
-    $json = json_decode((string) file_get_contents(dirname(__DIR__, 3) . '/setup/Acf_Answers.json'), true);
+    $json = json_decode((string) file_get_contents(dirname(__DIR__, 3) . '/setup/confur_v3_0.json'), true);
 
     $names = [];
     array_walk_recursive($json, function ($value, $key) use (&$names) {
