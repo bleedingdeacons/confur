@@ -4,7 +4,7 @@ Tags: conference, questions, answers, groups, aa
 Requires at least: 6.0
 Tested up to: 7.1.1
 Stable tag: 2.11.3
-Build date: 2026/11/29 23:34:08
+Build date: 2026/11/29 23:52:21
 Requires PHP: 8.4
 License: MIT (Modified)
 
