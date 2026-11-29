@@ -1,5 +1,56 @@
 [
     {
+        "key": "group_69668cdf57657",
+        "title": "Allocation",
+        "fields": [
+            {
+                "key": "field_69668ce2df90f",
+                "label": "Committee",
+                "name": "allocated_committee",
+                "aria-label": "",
+                "type": "number",
+                "instructions": "",
+                "required": 0,
+                "conditional_logic": 0,
+                "wrapper": {
+                    "width": "",
+                    "class": "",
+                    "id": ""
+                },
+                "default_value": "",
+                "min": 1,
+                "max": 7,
+                "allow_in_bindings": 1,
+                "placeholder": "",
+                "step": "",
+                "prepend": "",
+                "append": ""
+            }
+        ],
+        "location": [
+            [
+                {
+                    "param": "post_type",
+                    "operator": "==",
+                    "value": "tsml_group"
+                }
+            ]
+        ],
+        "menu_order": 0,
+        "position": "normal",
+        "style": "default",
+        "label_placement": "top",
+        "instruction_placement": "label",
+        "hide_on_screen": "",
+        "active": true,
+        "description": "",
+        "show_in_rest": 0,
+        "display_title": "",
+        "enable_acf_abilities": true,
+        "ai_description": "",
+        "allow_ai_access": false
+    },
+    {
         "key": "group_6943990fb706a",
         "title": "Answer",
         "fields": [
@@ -462,7 +513,10 @@
         "active": true,
         "description": "",
         "show_in_rest": 0,
-        "display_title": ""
+        "display_title": "",
+        "enable_acf_abilities": true,
+        "ai_description": "",
+        "allow_ai_access": false
     },
     {
         "key": "post_type_6762fba7f4179",
@@ -473,6 +527,8 @@
         "advanced_configuration": true,
         "import_source": "",
         "import_date": "",
+        "enable_acf_abilities": true,
+        "ai_description": "",
         "labels": {
             "name": "Answers",
             "singular_name": "Answer",
@@ -518,7 +574,7 @@
         "admin_menu_parent": "confur",
         "show_in_admin_bar": true,
         "show_in_nav_menus": true,
-        "show_in_rest": true,
+        "show_in_rest": false,
         "rest_base": "",
         "rest_namespace": "wp\/v2",
         "rest_controller_class": "WP_REST_Posts_Controller",
@@ -547,6 +603,7 @@
         "can_export": true,
         "delete_with_user": false,
         "register_meta_box_cb": "",
-        "enter_title_here": ""
+        "enter_title_here": "",
+        "allow_ai_access": false
     }
 ]

@@ -21,7 +21,7 @@ use Confur\Logger\HasLogger;
  * know which number, if any, is the shared one.
  *
  * Administrators edit it on the Questions screen (QuestionSetStore stores
- * it). DEFAULT is what the bundled ACF field group in setup/Acf_Answers.json
+ * it). DEFAULT is what the bundled ACF field group in setup/confur_v3_0.json
  * defines, and a test checks the two agree. A question added beyond that
  * still saves and reports — AnswerStore reads the set's field names directly
  * — but has no ACF field, so it is not editable on the answer post's own
