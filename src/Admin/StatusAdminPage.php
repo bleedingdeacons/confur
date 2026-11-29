@@ -370,12 +370,18 @@ class StatusAdminPage
             $contact1Html = isset($contacts[0]) ? $this->contactTelephoneLink($contacts[0]) : '-';
             $contact2Html = isset($contacts[1]) ? $this->contactTelephoneLink($contacts[1]) : '-';
 
-            // A group can run more than one meeting; list them all.
+            // A group can run more than one meeting; list them all, and link
+            // the group's name to the first. The group's own permalink is no
+            // use here: TSML groups have no public page.
             $days = [];
             $times = [];
+            $meetingUrl = '';
             foreach ($group->getMeetings() as $meeting) {
                 $days[] = $this->getDayName($meeting->getDay());
                 $times[] = $meeting->getTime();
+                if ($meetingUrl === '') {
+                    $meetingUrl = $meeting->getUrl();
+                }
             }
             $day = $days === [] ? '-' : implode(', ', $days);
             $time = $times === [] ? '-' : implode(', ', $times);
@@ -387,7 +393,7 @@ class StatusAdminPage
                     'name' => $group->getTitle(),
                     'is_registered' => false,
                     'edit_url' => '',
-                    'group_url' => $group->getLink(),
+                    'meeting_url' => $meetingUrl,
                     'status_label' => 'Unregistered',
                     'status_class' => 'unregistered',
                     'email_html' => '-',
@@ -425,7 +431,7 @@ class StatusAdminPage
                     'name' => RegisterGroup::groupName((int) $item['groupId'], $item['fellowGroupId'] ?? null),
                     'is_registered' => true,
                     'edit_url' => get_edit_post_link($item['answersId']),
-                    'group_url' => $group->getLink(),
+                    'meeting_url' => $meetingUrl,
                     'status_label' => $statusInfo['label'],
                     'status_class' => $statusInfo['class'],
                     'email_html' => $emailHtml,

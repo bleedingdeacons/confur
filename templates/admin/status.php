@@ -91,10 +91,12 @@
                             <?php if ($isDuplicate) : ?>
                                 <span class="duplicate-indicator">DUPLICATE</span>
                             <?php endif; ?>
-                        <?php else : ?>
-                            <a href="<?php echo esc_url($row['group_url']); ?>" target="_blank">
+                        <?php elseif ($row['meeting_url'] !== '') : ?>
+                            <a href="<?php echo esc_url($row['meeting_url']); ?>" target="_blank">
                                 <?php echo esc_html($row['name']); ?>
                             </a>
+                        <?php else : ?>
+                            <?php echo esc_html($row['name']); ?>
                         <?php endif; ?>
                     </td>
                     <td>
