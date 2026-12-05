@@ -6,7 +6,7 @@
  * Description: Automated collation of answers to questions for conference.
  * Version: 3.9.1
  * Requires at least: 6.0
- * Requires PHP: 8.4
+ * Requires PHP: 8.6
  * Requires Plugins: unity, tsml-for-unity
  * GitHub Plugin URI: https://github.com/bleedingdeacons/confur
  * GitHub Branch: main

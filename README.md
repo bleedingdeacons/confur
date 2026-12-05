@@ -6,7 +6,7 @@
 ![PHPStan](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fbleedingdeacons%2Fconfur%2Fmain%2Fphpstan.neon.dist&query=%24.parameters.level&label=PHPStan&prefix=level%20&color=brightgreen)
 ![PHPCS](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fbleedingdeacons%2Fconfur%2Fmain%2F.phpcs.xml.dist&query=%2Fruleset%2Frule%5B1%5D%2F%40ref&label=PHPCS&color=brightgreen)
 ![Version](https://img.shields.io/badge/version-3.9.1-blue)
-![PHP](https://img.shields.io/badge/php-8.4%2B-777bb4)
+![PHP](https://img.shields.io/badge/php-8.6%2B-777bb4)
 ![Licence](https://img.shields.io/badge/licence-MIT%20(Modified)-green)
 
 Automated collation of answers to conference questions submitted online by groups. Confur provides one place for groups to lodge their answers and one place for region representatives to read them back, organised and ready to discuss.
@@ -24,7 +24,7 @@ The question set — committees and how many questions each has — is edited on
 ## Requirements
 
 - WordPress 6.0 or higher
-- PHP 8.4 or higher
+- PHP 8.6 or higher
 - [Unity](https://github.com/bleedingdeacons/unity) and [TSML for Unity](https://github.com/bleedingdeacons/tsml-for-unity) — the groups that register (Confur reads them through Unity's `GroupRepository`)
 - [12 Step Meeting List](https://wordpress.org/plugins/12-step-meeting-list/) — the groups and meetings themselves, which TSML for Unity reads
 - [Advanced Custom Fields](https://wordpress.org/plugins/advanced-custom-fields/) — answer field group
