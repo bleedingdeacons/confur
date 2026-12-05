@@ -5,7 +5,7 @@ Requires at least: 6.0
 Tested up to: 7.1.1
 Stable tag: 2.11.3
 Build date: 2026/12/05 22:01:03
-Requires PHP: 8.4
+Requires PHP: 8.6
 License: MIT (Modified)
 
 Automated collation of answers to questions for conference. Groups submit answers online; region representatives review and prepare responses.
