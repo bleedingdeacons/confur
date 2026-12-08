@@ -3,6 +3,7 @@
 namespace Tests\Unit\Services;
 
 use BleedingDeacons\WpMocks\WpState;
+use Brain\Monkey\Functions;
 use Confur\Config\Settings;
 use Confur\Services\Mailer;
 
@@ -40,6 +41,69 @@ it('logs a failed send by subject, without the recipient', function () {
 
     expect($this->mailer->sendCompletion('a@b.com', 'Group'))->toBeFalse()
         ->and(WpState::$logs)->toBe([['confur', 'error', 'Email was not sent', ['subject' => 'Done']]]);
+});
+
+describe('sending through sendmail', function () {
+    beforeEach(function () {
+        // Whether the swap is hooked at the moment wp_mail() runs.
+        $this->hookedWhileSending = null;
+        Functions\when('wp_mail')->alias(function (): bool {
+            $this->hookedWhileSending = has_action('phpmailer_init', [Mailer::class, 'useSendmail']) !== false;
+
+            return true;
+        });
+
+        $this->phpmailer = fn (string $transport): object => new class ($transport) {
+            public function __construct(public string $Mailer)
+            {
+            }
+
+            public function isSendmail(): void
+            {
+                $this->Mailer = 'sendmail';
+            }
+        };
+    });
+
+    it('is on by default, for that one email only', function () {
+        Mailer::fromOptions()->send('a@b.com', 'from@b.com', 'Sub', 'Body');
+
+        expect($this->hookedWhileSending)->toBeTrue()
+            ->and(has_action('phpmailer_init', [Mailer::class, 'useSendmail']))->toBeFalse();
+    });
+
+    it('is on for settings saved before the option existed', function () {
+        WpState::$options['confur_email_settings'] = ['support' => 'support@example.org'];
+
+        Mailer::fromOptions()->send('a@b.com', 'from@b.com', 'Sub', 'Body');
+
+        expect($this->hookedWhileSending)->toBeTrue();
+    });
+
+    it('can be switched off', function () {
+        WpState::$options['confur_email_settings'] = ['send_via_sendmail' => false];
+
+        expect(Mailer::fromOptions()->send('a@b.com', 'from@b.com', 'Sub', 'Body'))->toBeTrue()
+            ->and($this->hookedWhileSending)->toBeFalse();
+    });
+
+    it('is unhooked again when the send throws', function () {
+        Functions\when('wp_mail')->alias(static fn () => throw new \RuntimeException('no'));
+
+        expect(fn () => $this->mailer->send('a@b.com', 'from@b.com', 'Sub', 'Body'))->toThrow(\RuntimeException::class)
+            ->and(has_action('phpmailer_init', [Mailer::class, 'useSendmail']))->toBeFalse();
+    });
+
+    it('replaces mail() and nothing else', function (string $transport, string $expected) {
+        $phpmailer = ($this->phpmailer)($transport);
+
+        Mailer::useSendmail($phpmailer);
+
+        expect($phpmailer->Mailer)->toBe($expected);
+    })->with([
+        'mail()' => ['mail', 'sendmail'],
+        'SMTP'   => ['smtp', 'smtp'],
+    ]);
 });
 
 describe('the registration confirmation', function () {

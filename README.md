@@ -107,6 +107,10 @@ Confur logs through Sentinel's shared logger, on one channel, `confur`, so its l
 
 Without Sentinel the same lines go to the PHP error log, prefixed `[confur]`. Neither carries members' answers or email addresses: posts are named by ID and settings by key.
 
+## Email delivery
+
+Confur sends its emails through the server's `sendmail` rather than PHP's `mail()`, which can crash the PHP process on PHP 8.6: the registration is saved, then the visitor gets a bare 500 with nothing logged. Only Confur's own emails are affected, and a site that sends through SMTP keeps doing so. Switch it off with **Send Confur's emails through sendmail** on **Questions for Conference → Settings**, for example on a server with no sendmail.
+
 ## Upgrading saved times (one-off)
 
 Before 3.3, an answer's `updated` and `completed` times were stored as text such as `Monday, 2024-01-01 01:02:03 PM`, so sorting by them sorted by weekday name. They are now stored as `2024-01-01 13:02:03`, the date-time picker's own format. Both display the same and both are read correctly, so nothing breaks before the old values are converted; only sorting waits on it.

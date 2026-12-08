@@ -121,12 +121,14 @@ class ConfurSettingsAdminPage
             $support = isset($_POST['support_email']) ? sanitize_text_field($_POST['support_email']) : '';
             $delete_blocked_posts = isset($_POST['delete_blocked_posts']) ? true : false;
             $enable_duplicate_detection = isset($_POST['enable_duplicate_detection']) ? true : false;
+            $send_via_sendmail = isset($_POST['send_via_sendmail']) ? true : false;
 
             $settings = [
                     'registration_reply' => $registration_reply,
                     'support' => $support,
                     'delete_blocked_posts' => $delete_blocked_posts,
                     'enable_duplicate_detection' => $enable_duplicate_detection,
+                    'send_via_sendmail' => $send_via_sendmail,
             ];
 
             // The submitted addresses are deliberately not logged;

@@ -41,7 +41,7 @@ class Mailer
             'From: ' . $from,
         ];
 
-        $isSent = wp_mail($recipient, $subject, $body, $headers);
+        $isSent = $this->deliver($recipient, $subject, $body, $headers);
 
         // wp_mail() reports a failed send by returning false, not by throwing,
         // so the callers' catch blocks never see it. Named by subject: the
@@ -51,6 +51,50 @@ class Mailer
         }
 
         return $isSent;
+    }
+
+    /**
+     * Hand an email to wp_mail(), through sendmail when the setting says so.
+     *
+     * PHP 8.6's mail() can crash the PHP process outright ("zend_mm_heap
+     * corrupted"): no exception, nothing logged, and a bare 500 from the web
+     * server for whoever was registering. Having PHPMailer run sendmail itself
+     * gets the message out without calling mail().
+     *
+     * Hooked only for the length of this call, so no other plugin's email
+     * changes how it is sent.
+     *
+     * @param list<string> $headers
+     */
+    private function deliver(string $recipient, string $subject, string $body, array $headers): bool
+    {
+        if (!$this->settings->sendViaSendmail) {
+            return wp_mail($recipient, $subject, $body, $headers);
+        }
+
+        add_action('phpmailer_init', [self::class, 'useSendmail'], PHP_INT_MAX);
+
+        try {
+            return wp_mail($recipient, $subject, $body, $headers);
+        } finally {
+            remove_action('phpmailer_init', [self::class, 'useSendmail'], PHP_INT_MAX);
+        }
+    }
+
+    /**
+     * phpmailer_init: swap PHP's mail() for sendmail.
+     *
+     * Runs last, and only replaces mail(): a site sending through SMTP keeps
+     * doing so. PHPMailer pipes to sendmail with popen(), which some hosts
+     * disable; without it, mail() is left in place.
+     *
+     * @param \PHPMailer\PHPMailer\PHPMailer $phpmailer
+     */
+    public static function useSendmail(object $phpmailer): void
+    {
+        if ($phpmailer->Mailer === 'mail' && function_exists('popen')) {
+            $phpmailer->isSendmail();
+        }
     }
 
     /**
