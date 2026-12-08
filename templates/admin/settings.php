@@ -157,6 +157,28 @@
                 </p>
             </div>
 
+            <div class="confur-security-section">
+                <h2>Email Delivery</h2>
+
+                <p style="margin-top: 15px;">
+                    <label for="send_via_sendmail">
+                        <input
+                                type="checkbox"
+                                id="send_via_sendmail"
+                                name="send_via_sendmail"
+                                value="1"
+                                <?php checked($settings['send_via_sendmail'] ?? true); ?>
+                        />
+                        Send Confur's emails through sendmail
+                    </label>
+                </p>
+                <p class="description">
+                    Avoids PHP's own mail function, which can crash on PHP 8.6 and fail a registration with a 500 error.
+                    It has no effect if the site sends email through SMTP, and other plugins' emails are not changed.
+                    Switch it off if this server has no sendmail.
+                </p>
+            </div>
+
             <div class="confur-form-actions">
                 <?php submit_button('Save Settings', 'primary', 'submit', false); ?>
                 <?php submit_button('Reset to Defaults', 'secondary', 'reset_to_defaults', false); ?>

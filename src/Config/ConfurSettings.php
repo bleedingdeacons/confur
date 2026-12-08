@@ -24,6 +24,7 @@ class ConfurSettings
         'support' => 'support@aa-bristol.org',
         'delete_blocked_posts' => false,
         'enable_duplicate_detection' => false,
+        'send_via_sendmail' => true,
     ];
 
     /**
@@ -110,6 +111,20 @@ class ConfurSettings
     }
 
     /**
+     * Check if Confur's emails should go through sendmail, not PHP's mail()
+     *
+     * On unless it has been switched off, including on a site whose settings
+     * were saved before the option existed.
+     *
+     * @return bool True if sendmail should be used, false otherwise
+     */
+    public static function shouldSendViaSendmail(): bool
+    {
+        $settings = self::getAll();
+        return !empty($settings['send_via_sendmail']);
+    }
+
+    /**
      * Update all email settings
      *
      * @param array<string, mixed> $settings Email settings to update
@@ -123,6 +138,8 @@ class ConfurSettings
             'support' => sanitize_email(trim($settings['support'] ?? '')),
             'delete_blocked_posts' => !empty($settings['delete_blocked_posts']),
             'enable_duplicate_detection' => !empty($settings['enable_duplicate_detection']),
+            // On by default, so a caller that does not mention it leaves it on.
+            'send_via_sendmail' => (bool) ($settings['send_via_sendmail'] ?? self::DEFAULTS['send_via_sendmail']),
         ];
 
         // Validate only email fields.

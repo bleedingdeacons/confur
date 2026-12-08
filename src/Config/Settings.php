@@ -21,6 +21,7 @@ final readonly class Settings
         public bool $deleteBlockedPosts = false,
         public bool $duplicateDetection = false,
         public array $blocklist = [],
+        public bool $sendViaSendmail = true,
     ) {
     }
 
@@ -33,6 +34,7 @@ final readonly class Settings
             deleteBlockedPosts: ConfurSettings::shouldDeleteBlockedPosts(),
             duplicateDetection: ConfurSettings::isDuplicateDetectionEnabled(),
             blocklist: array_values(array_map('strval', ConfurSettings::getBlocklist())),
+            sendViaSendmail: ConfurSettings::shouldSendViaSendmail(),
         );
     }
 

@@ -133,6 +133,7 @@ describe('saving settings', function () {
         $_POST = validSettingsForm() + [
             'delete_blocked_posts'       => '1',
             'enable_duplicate_detection' => '1',
+            'send_via_sendmail'          => '1',
         ];
 
         $redirect = settingsSubmissionRedirect($this->page);
@@ -143,7 +144,8 @@ describe('saving settings', function () {
         expect($saved['registration_reply'])->toBe('conference@example.org')
             ->and($saved['support'])->toBe('support@example.org')
             ->and($saved['delete_blocked_posts'])->toBeTrue()
-            ->and($saved['enable_duplicate_detection'])->toBeTrue();
+            ->and($saved['enable_duplicate_detection'])->toBeTrue()
+            ->and($saved['send_via_sendmail'])->toBeTrue();
     });
 
     // Unticked checkboxes are absent from $_POST rather than sent as "0", so
@@ -152,6 +154,7 @@ describe('saving settings', function () {
         WpState::$options[SETTINGS_OPTION] = [
             'delete_blocked_posts'       => true,
             'enable_duplicate_detection' => true,
+            'send_via_sendmail'          => true,
         ];
         $_POST = validSettingsForm();
 
@@ -159,7 +162,8 @@ describe('saving settings', function () {
 
         $saved = WpState::$options[SETTINGS_OPTION];
         expect($saved['delete_blocked_posts'])->toBeFalse()
-            ->and($saved['enable_duplicate_detection'])->toBeFalse();
+            ->and($saved['enable_duplicate_detection'])->toBeFalse()
+            ->and($saved['send_via_sendmail'])->toBeFalse();
     });
 
     // An invalid email address is rejected by ConfurSettings::updateAll(), so
@@ -212,7 +216,8 @@ describe('saving settings', function () {
         $redirect = settingsSubmissionRedirect($this->page);
 
         expect($redirect)->toContain('updated=1')
-            ->and(WpState::$options[SETTINGS_OPTION]['support'])->toBe('support@aa-bristol.org');
+            ->and(WpState::$options[SETTINGS_OPTION]['support'])->toBe('support@aa-bristol.org')
+            ->and(WpState::$options[SETTINGS_OPTION]['send_via_sendmail'])->toBeTrue();
     });
 
     it('reports an error when a reset fails to write', function () {
@@ -270,6 +275,7 @@ describe('the screen', function () {
             'email_blocklist',
             'delete_blocked_posts',
             'enable_duplicate_detection',
+            'send_via_sendmail',
             ] as $field
         ) {
             // each field should be on the form
@@ -292,18 +298,32 @@ describe('the screen', function () {
             ->toContain('conference@aa-bristol.org');
     });
 
-    // Both checkboxes render from the saved settings, so a ticked box has to
+    // The checkboxes render from the saved settings, so a ticked box has to
     // survive a page reload.
     it('reflects what is saved in the checkboxes', function () {
         WpState::$options[SETTINGS_OPTION] = [
             'delete_blocked_posts'       => true,
             'enable_duplicate_detection' => true,
+            'send_via_sendmail'          => true,
         ];
 
         $html = captureOutput(fn () => $this->page->renderAdminPage());
 
-        expect(substr_count($html, 'checked="checked"'))->toBe(2, 'both checkboxes should be ticked');
+        expect(substr_count($html, 'checked="checked"'))->toBe(3, 'every checkbox should be ticked');
     });
+
+    // The only checkbox that ships ticked, so a site whose settings predate it
+    // has to show it ticked too, and unticking it has to stick.
+    it('ticks sendmail unless it has been switched off', function (array $saved, int $ticked) {
+        WpState::$options[SETTINGS_OPTION] = $saved;
+
+        $html = captureOutput(fn () => $this->page->renderAdminPage());
+
+        expect(substr_count($html, 'checked="checked"'))->toBe($ticked);
+    })->with([
+        'settings saved before it existed' => [['support' => 'support@example.org'], 1],
+        'switched off'                     => [['send_via_sendmail' => false], 0],
+    ]);
 
     // The clear button is only worth offering when there is something to
     // clear, and the count is shown twice — once as a warning, once as a
