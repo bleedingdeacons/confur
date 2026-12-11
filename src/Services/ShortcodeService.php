@@ -6,6 +6,7 @@ use Confur\Shortcodes\StepShortcode;
 use Confur\Shortcodes\TraditionShortcode;
 use Confur\Shortcodes\AnswerShortcode;
 use Confur\Shortcodes\GeneralShortcodes;
+use Confur\Shortcodes\ConceptShortcode;
 
 /**
  * Registers all plugin shortcodes
@@ -33,6 +34,7 @@ class ShortcodeService
     public const OWN_TAGS = [
         'step',
         'tradition',
+        'concept',
         'answer',
         'committee',
         'start_committee',
@@ -53,6 +55,7 @@ class ShortcodeService
     private TraditionShortcode $traditionShortcode;
     private AnswerShortcode $answerShortcode;
     private GeneralShortcodes $generalShortcodes;
+    private ConceptShortcode $conceptShortcode;
 
     public function __construct()
     {
@@ -60,6 +63,7 @@ class ShortcodeService
         $this->traditionShortcode = new TraditionShortcode();
         $this->answerShortcode = new AnswerShortcode();
         $this->generalShortcodes = new GeneralShortcodes();
+        $this->conceptShortcode = new ConceptShortcode();
     }
 
     /**
@@ -87,7 +91,7 @@ class ShortcodeService
             // Steps and Traditions
             'step' => [$this->stepShortcode, 'render'],
             'tradition' => [$this->traditionShortcode, 'render'],
-
+            'concept' => [$this->conceptShortcode, 'render'],
             // General shortcodes (shared with Amber)
             'open_new_link' => [$this->generalShortcodes, 'openBlank'],
             'open_email' => [$this->generalShortcodes, 'linkEmail'],

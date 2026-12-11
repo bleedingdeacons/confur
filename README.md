@@ -77,6 +77,7 @@ Some cycles ask questions of every committee together. They are kept under a com
 ```text
 [step number="1"]                            Display an AA Step + PDF link
 [tradition number="1"]                       Display an AA Tradition + PDF link
+[concept number="1"]                         Display an AA Concept + PDF link
 ```
 
 ### General utilities
