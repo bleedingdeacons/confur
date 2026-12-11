@@ -80,6 +80,17 @@ Some cycles ask questions of every committee together. They are kept under a com
 [concept number="1"]                         Display an AA Concept + PDF link
 ```
 
+Each renders inside a `<span>` with the classes `confur-programme` and
+`confur-step`, `confur-tradition` or `confur-concept`. A built-in style makes
+it a block with 5px below it. That style has zero specificity, so any rule of
+your own overrides it, with no `!important` needed. For example, in the theme
+or Divi's custom CSS:
+
+```css
+.confur-programme { margin-bottom: 12px; }  /* all three */
+.confur-concept { margin-bottom: 0; }       /* concepts only */
+```
+
 ### General utilities
 
 These four are also shipped by the Amber plugin; whichever loads first registers them.

@@ -7,6 +7,7 @@ use Confur\Shortcodes\TraditionShortcode;
 use Confur\Shortcodes\AnswerShortcode;
 use Confur\Shortcodes\GeneralShortcodes;
 use Confur\Shortcodes\ConceptShortcode;
+use Confur\Shortcodes\ProgrammeText;
 
 /**
  * Registers all plugin shortcodes
@@ -71,6 +72,9 @@ class ShortcodeService
      */
     public function registerShortcodes(): void
     {
+        // The style [step], [tradition] and [concept] enqueue when they render.
+        ProgrammeText::registerStyle();
+
         foreach ($this->handlers() as $tag => $handler) {
             if (in_array($tag, self::SHARED_TAGS, true) && shortcode_exists($tag)) {
                 continue;

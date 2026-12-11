@@ -44,6 +44,6 @@ class StepShortcode
 
         $pdfLink = HtmlHelper::generatePdfLink($pdfUrl, '(Long Form)');
 
-        return "Step {$number}. \"{$stepText}\" {$pdfLink}";
+        return ProgrammeText::wrap('step', "Step {$number}. \"{$stepText}\" {$pdfLink}");
     }
 }

@@ -44,6 +44,6 @@ class TraditionShortcode
 
         $pdfLink = HtmlHelper::generatePdfLink($pdfUrl, '(Long Form)');
 
-        return "Tradition {$number}. \"{$traditionText}\" {$pdfLink}";
+        return ProgrammeText::wrap('tradition', "Tradition {$number}. \"{$traditionText}\" {$pdfLink}");
     }
 }
