@@ -32,6 +32,9 @@ describe('AnswerState', function () {
         ['Draft', AnswerState::Draft],
         ['complete', AnswerState::Complete],
         [' CANCELLED ', AnswerState::Cancelled],
+        ['Not Started', AnswerState::NotStarted],
+        ['not-started', AnswerState::NotStarted],
+        ['NOT_STARTED', AnswerState::NotStarted],
         ['', null],
         [null, null],
         ['Pending', null],
@@ -40,7 +43,9 @@ describe('AnswerState', function () {
 
     it('treats anything unrecognised as a draft', function () {
         expect(AnswerState::orDraft(null))->toBe(AnswerState::Draft)
-            ->and(AnswerState::orDraft('Complete'))->toBe(AnswerState::Complete);
+            ->and(AnswerState::orDraft(''))->toBe(AnswerState::Draft)
+            ->and(AnswerState::orDraft('Complete'))->toBe(AnswerState::Complete)
+            ->and(AnswerState::orDraft('Not Started'))->toBe(AnswerState::NotStarted);
     });
 });
 

@@ -724,6 +724,7 @@ describe('statistics', function () {
         'lowercase draft'        => ['draft', 'Draft', 'draft'],
         'the cancelled constant' => [Constants::STATUS_CANCELLED, 'Cancelled', 'cancelled'],
         'lowercase cancelled'    => ['cancelled', 'Cancelled', 'cancelled'],
+        'the not started constant' => [Constants::STATUS_NOT_STARTED, 'Not Started', 'not-started'],
         'anything else'          => ['Sideways', 'Not Started', 'not-started'],
     ]);
 });

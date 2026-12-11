@@ -23,6 +23,7 @@ use WP_REST_Response;
  *
  *   GET  answer/v1/status/{slug}      the page's state and last save time
  *   POST confur/v1/answers/{slug}     save answers: {"state": "Draft"|"Complete", "answers": {"c1_a1": "…"}}
+ *   POST confur/v1/answers/{slug}/start  the Start button: Not Started becomes Draft
  */
 class AnswerAPI
 {
@@ -30,6 +31,7 @@ class AnswerAPI
 
     public const SAVE_NAMESPACE = 'confur/v1';
     public const SAVE_ROUTE = '/answers/(?P<slug>[a-zA-Z0-9_-]+)';
+    public const START_ROUTE = '/answers/(?P<slug>[a-zA-Z0-9_-]+)/start';
 
     private AnswerRepository $answerRepository;
 
@@ -72,6 +74,14 @@ class AnswerAPI
                     'required' => true,
                 ],
             ],
+        ]);
+
+        register_rest_route(self::SAVE_NAMESPACE, self::START_ROUTE, [
+            'methods' => 'POST',
+            'callback' => [$this, 'startAnswers'],
+            // The slug is the credential; see the class comment.
+            'permission_callback' => '__return_true',
+            'args' => ['slug' => $slugArg],
         ]);
     }
 
@@ -137,6 +147,36 @@ class AnswerAPI
         } catch (\Exception $e) {
             self::logError('Saving answers failed', self::exceptionContext($e, true));
             return new WP_Error('internal_error', 'An error occurred while saving your answers. Please try again.', ['status' => 500]);
+        }
+    }
+
+    /**
+     * POST confur/v1/answers/{slug}/start
+     *
+     * @param \WP_REST_Request|array<string, mixed> $request
+     * @return WP_REST_Response|WP_Error
+     */
+    public function startAnswers($request)
+    {
+        try {
+            $postId = $this->findAnswerPost((string) ($request['slug'] ?? ''));
+
+            if ($postId instanceof WP_Error) {
+                return $postId;
+            }
+
+            $result = $this->saveService()->start($postId);
+
+            return new WP_REST_Response([
+                'message' => $result->message,
+                'updated' => $result->updated,
+                'state' => $result->state->value,
+            ], 200);
+        } catch (SubmissionRejected $e) {
+            return new WP_Error('submission_rejected', $e->getMessage(), ['status' => $e->status]);
+        } catch (\Exception $e) {
+            self::logError('Starting answers failed', self::exceptionContext($e, true));
+            return new WP_Error('internal_error', 'An error occurred while starting your answers. Please try again.', ['status' => 500]);
         }
     }
 

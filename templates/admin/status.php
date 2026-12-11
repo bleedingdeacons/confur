@@ -47,6 +47,10 @@
                 <div class="label">Draft</div>
             </div>
             <div class="stat-box">
+                <div class="number"><?php echo esc_html($stats['not_started']); ?></div>
+                <div class="label">Not Started</div>
+            </div>
+            <div class="stat-box">
                 <div class="number"><?php echo esc_html($stats['cancelled']); ?></div>
                 <div class="label">Cancelled</div>
             </div>

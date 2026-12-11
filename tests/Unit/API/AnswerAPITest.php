@@ -169,3 +169,66 @@ function registeredRoute(string $namespace, string $route): array
 
     throw new \RuntimeException("Route $namespace$route was not registered");
 }
+
+describe('starting answers', function () {
+    beforeEach(function () {
+        $this->save = Mockery::mock(\Confur\Application\SaveAnswers::class);
+        $this->api = new AnswerAPI($this->save);
+    });
+
+    it('registers a public POST route keyed by slug', function () {
+        $this->api->registerRoutes();
+
+        $route = registeredRoute(AnswerAPI::SAVE_NAMESPACE, AnswerAPI::START_ROUTE);
+        expect($route['args']['methods'])->toBe('POST')
+            ->and($route['args']['permission_callback'])->toBe('__return_true')
+            ->and($route['args']['callback'])->toBe([$this->api, 'startAnswers']);
+    });
+
+    it('starts through SaveAnswers and returns the outcome', function () {
+        Functions\when('get_page_by_path')->justReturn(new WP_Post(['ID' => 42]));
+        $this->save->shouldReceive('start')
+            ->once()
+            ->with(42)
+            ->andReturn(new \Confur\Application\SaveResult(\Confur\Domain\AnswerState::Draft, 'N/A', 'Answers Started'));
+
+        $result = $this->api->startAnswers(['slug' => 'abc']);
+
+        expect($result)->toBeInstanceOf(WP_REST_Response::class)
+            ->and($result->get_data())->toBe([
+                'message' => 'Answers Started',
+                'updated' => 'N/A',
+                'state' => 'Draft',
+            ]);
+    });
+
+    it('answers 404 for a slug that is not an answer page', function () {
+        Functions\when('get_page_by_path')->justReturn(null);
+        $this->save->shouldNotReceive('start');
+
+        $result = $this->api->startAnswers(['slug' => 'nope']);
+
+        expect($result->get_error_code())->toBe('invalid_post')
+            ->and($result->get_error_data()['status'])->toBe(404);
+    });
+
+    it('passes a refusal through with its status and reason', function () {
+        Functions\when('get_page_by_path')->justReturn(new WP_Post(['ID' => 42]));
+        $this->save->shouldReceive('start')->andThrow(\Confur\Application\SubmissionRejected::cancelled());
+
+        $result = $this->api->startAnswers(['slug' => 'abc']);
+
+        expect($result->get_error_message())->toBe('This registration has been cancelled.')
+            ->and($result->get_error_data()['status'])->toBe(403);
+    });
+
+    it('hides an unexpected failure behind a generic 500', function () {
+        Functions\when('get_page_by_path')->justReturn(new WP_Post(['ID' => 42]));
+        $this->save->shouldReceive('start')->andThrow(new \RuntimeException('database went away'));
+
+        $result = $this->api->startAnswers(['slug' => 'abc']);
+
+        expect($result->get_error_data()['status'])->toBe(500)
+            ->and($result->get_error_message())->not->toContain('database');
+    });
+});

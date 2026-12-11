@@ -37,7 +37,7 @@ Confur is a MIT-licensed plugin published by The Bleeding Deacons.
 1. Install and activate **12 Step Meeting List**, **Unity**, **TSML for Unity** and **Advanced Custom Fields**.
 2. Upload the `confur` directory to `/wp-content/plugins/`.
 3. Activate Confur through the **Plugins** menu in WordPress.
-4. Import the bundled ACF configuration (`setup/confur_v3_0.json`) — this registers the `Answer` custom post type and its field group, and the Allocation field group on TSML groups.
+4. Import the bundled ACF configuration (`setup/confur_v3_1.json`) — this registers the `Answer` custom post type and its field group, and the Allocation field group on TSML groups. A site already set up from `setup/confur_v3_0.json` re-imports `confur_v3_1.json`: it adds **Not Started** to the answer's State field and makes it the default.
 5. Create a public registration page containing a form (ID `registration--q4c`) that creates the `Answer` post and fills its `group` field — and `fellow_group` when two groups answer together — with TSML groups, plus `email`.
 
 ## Administration
@@ -71,7 +71,7 @@ Some cycles ask questions of every committee together. They are kept under a com
 [start_answers label="Start"]                Start button: answers stay disabled until pressed
 ```
 
-A page with `[start_answers]` opens not started, so the answer sheet can be shared with a group before anyone writes on it: every answer box, and Save Draft and Save Complete, stay disabled until **Start** is pressed. Saved answers still show in the disabled boxes. Starting is not saved: the sheet opens not started on every visit. A page without the shortcode opens ready to type, as before. `label` changes the button text (default "Start").
+A new registration's state is **Not Started**. While it is, a page with `[start_answers]` opens not started, so the answer sheet can be shared with a group before anyone writes on it: every answer box, and Save Draft and Save Complete, stay disabled until **Start** is pressed. Saved answers still show in the disabled boxes. Pressing Start saves the registration as a Draft, so from then on the sheet opens ready to type on every visit and every device. A page without the shortcode opens ready to type, as before; its first save moves the registration to Draft or Complete. `label` changes the button text (default "Start"). Registrations from before Not Started existed are Drafts, so they open ready to type.
 
 `[configure_form]` is retired and renders nothing; it is still registered so older answer pages that contain it do not show the raw shortcode.
 
@@ -107,14 +107,15 @@ These four are also shipped by the Amber plugin; whichever loads first registers
 
 ## REST API
 
-The answer page script uses two public endpoints. An answer page's slug has a random prefix and is only sent to the group, so the slug is the credential — there is no nonce, which would expire on cached, logged-out pages.
+The answer page script uses three public endpoints. An answer page's slug has a random prefix and is only sent to the group, so the slug is the credential — there is no nonce, which would expire on cached, logged-out pages.
 
 ```text
 GET  /wp-json/answer/v1/status/{slug}     State and last save time
 POST /wp-json/confur/v1/answers/{slug}    Save: {"state": "Draft"|"Complete", "answers": {"c1_a1": "…"}}
+POST /wp-json/confur/v1/answers/{slug}/start   Start: Not Started becomes Draft
 ```
 
-A save returns `{"message", "updated", "state"}`. "Complete" is only granted when every question has an answer; otherwise the answers are saved as a Draft and `message` says how many remain. A cancelled registration answers 403, an unknown slug 404.
+A save returns `{"message", "updated", "state"}`. "Complete" is only granted when every question has an answer; otherwise the answers are saved as a Draft and `message` says how many remain. Start returns the same shape, changes only the state, and leaves an already-started registration as it is. Both answer 403 for a cancelled registration and 404 for an unknown slug.
 
 ## Logging
 

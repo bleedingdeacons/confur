@@ -40,7 +40,7 @@ class AssetService
      * they are right on a site installed in a subdirectory or without pretty
      * permalinks, where the old hard-coded '/wp-json/...' paths were not.
      *
-     * @return array{slug: string, statusUrl: string, saveUrl: string}
+     * @return array{slug: string, statusUrl: string, saveUrl: string, startUrl: string}
      */
     public static function clientConfig(): array
     {
@@ -51,6 +51,7 @@ class AssetService
             'slug' => $slug,
             'statusUrl' => rest_url('answer/v1/status/' . $slug),
             'saveUrl' => rest_url(AnswerAPI::SAVE_NAMESPACE . '/answers/' . $slug),
+            'startUrl' => rest_url(AnswerAPI::SAVE_NAMESPACE . '/answers/' . $slug . '/start'),
         ];
     }
 }

@@ -176,6 +176,66 @@ describe('saving', function () {
 
         expect($this->service->save(14, [], $asked)->state)->toBe(AnswerState::Draft);
     })->with(['Draft', 'Cancelled', 'Bogus', null]);
+
+    it('moves a Not Started registration on, as a page without a Start button saves', function () {
+        ($this->answerPost)(15, [Constants::STATUS_FIELD => 'Not Started']);
+
+        expect($this->service->save(15, ['c1_a1' => 'Yes'], 'Draft')->state)->toBe(AnswerState::Draft)
+            ->and(get_field(Constants::STATUS_FIELD, 15))->toBe('Draft');
+    });
+});
+
+describe('starting', function () {
+    it('makes a Not Started registration a Draft, and writes nothing else', function () {
+        ($this->answerPost)(30, [Constants::STATUS_FIELD => 'Not Started']);
+        Functions\expect('wp_publish_post')->never();
+
+        $result = $this->service->start(30);
+
+        expect($result->state)->toBe(AnswerState::Draft)
+            ->and($result->message)->toBe('Answers Started')
+            ->and($result->updated)->toBe('N/A')
+            ->and(get_field(Constants::STATUS_FIELD, 30))->toBe('Draft')
+            ->and(get_field(Constants::UPDATED_FIELD, 30))->toBeNull()
+            ->and($this->journalled)->toBe([]);
+    });
+
+    it('leaves a registration that has already started as it is', function (string $stored, AnswerState $expected) {
+        ($this->answerPost)(31, [Constants::STATUS_FIELD => $stored, Constants::UPDATED_FIELD => '2024-01-01 13:02:03']);
+
+        $result = $this->service->start(31);
+
+        expect($result->state)->toBe($expected)
+            ->and($result->updated)->toBe('Monday, January 1, 2024 1:02 PM')
+            ->and(get_field(Constants::STATUS_FIELD, 31))->toBe($stored);
+    })->with([
+        ['Draft', AnswerState::Draft],
+        ['Complete', AnswerState::Complete],
+    ]);
+
+    it('refuses a cancelled registration, with a 403', function () {
+        ($this->answerPost)(32, [Constants::STATUS_FIELD => 'Cancelled']);
+
+        try {
+            $this->service->start(32);
+            $this->fail('Expected a rejection.');
+        } catch (SubmissionRejected $e) {
+            expect($e->status)->toBe(403)
+                ->and(get_field(Constants::STATUS_FIELD, 32))->toBe('Cancelled');
+        }
+    });
+
+    it('refuses a post that is not an answer, with a 404', function () {
+        $this->statuses[33] = 'publish';
+        WpState::$postTypes[33] = 'page';
+
+        try {
+            $this->service->start(33);
+            $this->fail('Expected a rejection.');
+        } catch (SubmissionRejected $e) {
+            expect($e->status)->toBe(404);
+        }
+    });
 });
 
 describe('completing', function () {

@@ -142,6 +142,7 @@ class AnswerAdmin
             case 'cancelled':
                 return 'cancelled';
 
+            case Constants::STATUS_NOT_STARTED:
             default:
                 return 'not-started';
         }

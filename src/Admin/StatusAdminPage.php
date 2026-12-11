@@ -548,6 +548,9 @@ class StatusAdminPage
                         'class' => 'cancelled'
                 ];
 
+            // Registered but not yet started, stored as such. A row with no
+            // state at all lands in the default below with the same label.
+            case Constants::STATUS_NOT_STARTED:
             default:
                 return [
                         'label' => 'Not Started',

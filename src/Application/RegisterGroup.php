@@ -65,7 +65,9 @@ class RegisterGroup
 
         $groupName = self::groupName($registration->groupId, $registration->fellowGroupId);
 
-        update_field(Constants::STATUS_FIELD, AnswerState::Draft->value, $postId);
+        // Not Started until the group presses Start on its answer page, or
+        // saves from a page without the button (see SaveAnswers).
+        update_field(Constants::STATUS_FIELD, AnswerState::NotStarted->value, $postId);
 
         $postData = ['ID' => $postId, 'post_title' => 'Answers from ' . $groupName];
         $slug = self::unguessableSlug($groupName);
