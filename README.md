@@ -68,7 +68,10 @@ Some cycles ask questions of every committee together. They are kept under a com
 [progress_table]                             Per-committee progress table
 [control position="top"]                     Save controls (Draft / Complete)
 [status position="top"]                      Unsaved-changes notice
+[start_answers label="Start"]                Start button: answers stay disabled until pressed
 ```
+
+A page with `[start_answers]` opens not started, so the answer sheet can be shared with a group before anyone writes on it: every answer box, and Save Draft and Save Complete, stay disabled until **Start** is pressed. Saved answers still show in the disabled boxes. Starting is not saved: the sheet opens not started on every visit. A page without the shortcode opens ready to type, as before. `label` changes the button text (default "Start").
 
 `[configure_form]` is retired and renders nothing; it is still registered so older answer pages that contain it do not show the raw shortcode.
 

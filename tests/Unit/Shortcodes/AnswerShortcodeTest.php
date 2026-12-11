@@ -256,6 +256,26 @@ it('generates a control with a position', function () {
     );
 });
 
+it('generates a Start button the answer script looks for', function () {
+    // WordPress passes '' when the shortcode has no attributes.
+    $result = $this->shortcode->generateStartButton('');
+
+    expect($result)->toBe(
+        '<div id="start"><button type="button" class="submit start-answers" id="startAnswers">Start</button></div>'
+    );
+});
+
+it('labels the Start button from its attribute, escaped', function () {
+    expect($this->shortcode->generateStartButton(['label' => 'Begin answering']))
+        ->toContain('>Begin answering</button>');
+
+    expect($this->shortcode->generateStartButton(['label' => '<b>Go</b>']))
+        ->not->toContain('<b>');
+
+    expect($this->shortcode->generateStartButton(['label' => '   ']))
+        ->toContain('>Start</button>');
+});
+
 it('sanitizes attributes in the answer field', function () {
     $this->answerRepositoryMock
         ->shouldReceive('getValue')
