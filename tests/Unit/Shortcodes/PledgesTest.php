@@ -32,7 +32,9 @@ it('rejects an unknown tradition number', function () {
 
 it('renders a valid concept number', function () {
     $out = (new ConceptShortcode())->render(['number' => ' 5 ']);
-    expect($out)->toContain('Concept 5.', 'Right of Appeal', 'smf-195_the_twelve_concepts_of_aa_long_form.pdf');
+    expect($out)->toContain('Concept 5.', 'Right of Appeal', 'smf-195_the_twelve_concepts_of_aa_long_form.pdf')
+        ->and($out)->toStartWith('Concept 5. “Throughout our structure,')
+        ->and($out)->toContain('careful consideration.” ');
 });
 
 it('rejects an unknown concept number', function () {

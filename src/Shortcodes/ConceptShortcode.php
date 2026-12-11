@@ -49,6 +49,6 @@ class ConceptShortcode
 
         $pdfLink = HtmlHelper::generatePdfLink($pdfUrl, $pdfName, '(Long Form)');
 
-        return "Concept {$number}. \"{$conceptText}\" {$pdfLink}";
+        return "Concept {$number}. “{$conceptText}” {$pdfLink}";
     }
 }
