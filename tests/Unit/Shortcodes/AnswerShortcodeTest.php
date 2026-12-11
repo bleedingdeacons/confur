@@ -256,6 +256,17 @@ it('generates a control with a position', function () {
     );
 });
 
+it('puts a hidden Start button in the control for the answer script to show', function () {
+    $result = $this->shortcode->generateControl(['position' => 'top']);
+
+    // Hidden by an inline style, which theme CSS on .submit cannot undo
+    // the way it could the hidden attribute.
+    expect($result)->toContain(
+        '<button type="button" class="submit start-answers" id="topStart" data-confur-start="control" style="display: none;">Start</button>'
+    )
+        ->and(strpos($result, 'id="topStart"'))->toBeLessThan(strpos($result, 'id="topSubmit"'));
+});
+
 it('generates a Start button the answer script looks for', function () {
     // WordPress passes '' when the shortcode has no attributes.
     $result = $this->shortcode->generateStartButton('');

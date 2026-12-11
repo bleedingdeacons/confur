@@ -204,27 +204,57 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const form = document.getElementById('answer-form');
 
-        // A page with a [start_answers] button opens not started while the
-        // registration is Not Started, so a group can share the sheet before
-        // anyone writes on it: every answer box stays disabled, and the save
-        // buttons with them, until Start is pressed. Pressing it saves the
-        // registration as a Draft, so once started it opens started on every
-        // visit and device. The boxes are held disabled while the state loads.
-        // A page without the button is started from the outset.
-        const startButton = document.getElementById('startAnswers');
-        let started = !startButton;
+        // While the registration is Not Started the page opens not started,
+        // so a group can share the sheet before anyone writes on it: every
+        // answer box stays disabled, and the save buttons with them, until
+        // Start is pressed. Pressing it saves the registration as a Draft, so
+        // once started it opens started on every visit and device. The boxes
+        // are held disabled while the state loads.
+        //
+        // [control] carries a Start button, hidden until the state says Not
+        // Started; a [start_answers] button may add another anywhere on the
+        // page. Any of them starts the sheet. A page with neither (no
+        // [control]) is started from the outset.
+        const startButtons = Array.from(document.querySelectorAll('.start-answers'));
+        const isControlStart = (button) => button.dataset.confurStart === 'control';
+        let started = startButtons.length === 0;
         const answerBoxes = () => Array.from(form.querySelectorAll('textarea[id^="c"]'));
 
+        // A disabled box is folded down to a single line, so a sheet not yet
+        // started is short to scroll through; it opens to its usual size
+        // (the theme's) when the sheet is started.
+        const lockBox = (box) => {
+            box.disabled = true;
+            box.style.height = '2.6em';
+            box.style.minHeight = '0';
+            box.style.resize = 'none';
+            box.style.overflow = 'hidden';
+        };
+        const unlockBox = (box) => {
+            box.disabled = false;
+            ['height', 'minHeight', 'resize', 'overflow'].forEach(property => { box.style[property] = ''; });
+        };
+
         if (!started) {
-            answerBoxes().forEach(box => { box.disabled = true; });
+            answerBoxes().forEach(lockBox);
         }
 
+        const showStartButtons = () => {
+            startButtons.filter(isControlStart).forEach(button => { button.style.display = ''; });
+        };
+
+        // [control]'s Start goes away once started; a [start_answers] button
+        // stays, disabled, so the page does not jump.
         const openForTyping = () => {
             started = true;
-            if (startButton) {
-                startButton.disabled = true;
-            }
-            answerBoxes().forEach(box => { box.disabled = false; });
+            startButtons.forEach(button => {
+                if (isControlStart(button)) {
+                    button.style.display = 'none';
+                } else {
+                    button.disabled = true;
+                }
+            });
+            answerBoxes().forEach(unlockBox);
         };
 
         const topSubmitButton = document.getElementById('topSubmit');
@@ -312,8 +342,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Started already, here or on another device. A state that could not
         // be read leaves the sheet not started: pressing Start asks again.
-        if (!started && stateKnown && state !== 'Not Started') {
-            openForTyping();
+        if (!started) {
+            if (stateKnown && state !== 'Not Started') {
+                openForTyping();
+            } else {
+                showStartButtons();
+            }
         }
 
 
@@ -543,45 +577,95 @@ document.addEventListener('DOMContentLoaded', () => {
         topSubmitButton.addEventListener('click', handleSubmit);
         topFinish.addEventListener('click', handleSubmit);
 
+        // Only the person the group nominated should start the sheet and
+        // type its answers. Start asks first; No is the default (it has the
+        // focus, and Escape answers No), and No leaves the sheet as it was.
+        const askNominated = () => new Promise((resolve) => {
+            const question = "Are you the nominated person adding your group's responses?";
+            const dialog = document.createElement('dialog');
+
+            if (typeof dialog.showModal !== 'function') {
+                resolve(window.confirm(question));
+                return;
+            }
+
+            dialog.id = 'confur-nominated';
+            dialog.style.cssText = 'max-width: 480px; padding: 24px; border: none; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); color: #2c3e50;';
+
+            const text = document.createElement('p');
+            text.textContent = question;
+            text.style.cssText = 'margin: 0 0 20px;';
+
+            const buttons = document.createElement('div');
+            buttons.style.cssText = 'display: flex; gap: 12px; justify-content: flex-end;';
+
+            const yes = document.createElement('button');
+            yes.type = 'button';
+            yes.className = 'submit';
+            yes.textContent = 'Yes';
+
+            const no = document.createElement('button');
+            no.type = 'button';
+            no.className = 'submit';
+            no.textContent = 'No';
+
+            let answer = false;
+            yes.addEventListener('click', () => { answer = true; dialog.close(); });
+            no.addEventListener('click', () => { dialog.close(); });
+            dialog.addEventListener('close', () => {
+                dialog.remove();
+                resolve(answer);
+            });
+
+            buttons.append(yes, no);
+            dialog.append(text, buttons);
+            document.body.appendChild(dialog);
+            dialog.showModal();
+            no.focus();
+        });
+
         // Start saves the registration as started (Not Started becomes
-        // Draft), then opens the boxes for typing. The button stays,
-        // disabled, so the page does not jump when it is pressed. If the
-        // server refuses (a cancelled registration, say) the sheet stays as
-        // it was and the group is told why.
-        if (startButton) {
-            startButton.addEventListener('click', async () => {
-                showProgress('Starting...');
+        // Draft), then opens the boxes for typing. If the server refuses (a
+        // cancelled registration, say) the sheet stays as it was and the
+        // group is told why.
+        const startAnswers = async () => {
+            if (started || !(await askNominated())) {
+                return;
+            }
 
-                try {
-                    const response = await fetch(config.startUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: '{}',
-                    });
-                    const body = await response.json().catch(() => null);
+            showProgress('Starting...');
 
-                    if (!response.ok || !body || typeof body.state !== 'string') {
-                        const error = new Error('Starting failed');
-                        error.serverMessage = body && body.message;
-                        throw error;
-                    }
+            try {
+                const response = await fetch(config.startUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: '{}',
+                });
+                const body = await response.json().catch(() => null);
 
-                    state = body.state;
-                    updated = body.updated;
-                } catch (error) {
-                    hideProgress();
-                    console.error('Error starting answers:', error);
-                    alert(error.serverMessage || 'Failed to Start. Please try again! Contact Support');
-                    return;
+                if (!response.ok || !body || typeof body.state !== 'string') {
+                    const error = new Error('Starting failed');
+                    error.serverMessage = body && body.message;
+                    throw error;
                 }
 
+                state = body.state;
+                updated = body.updated;
+            } catch (error) {
                 hideProgress();
-                openForTyping();
-                updateDirtyIndicators();
-                updateFinishButtons();
-                updateState();
-            });
-        }
+                console.error('Error starting answers:', error);
+                alert(error.serverMessage || 'Failed to Start. Please try again! Contact Support');
+                return;
+            }
+
+            hideProgress();
+            openForTyping();
+            updateDirtyIndicators();
+            updateFinishButtons();
+            updateState();
+        };
+
+        startButtons.forEach(button => button.addEventListener('click', startAnswers));
         //bottomSubmitButton.addEventListener('click', handleSubmit);
         //bottomFinish.addEventListener('click', handleSubmit);
 
