@@ -86,7 +86,9 @@ it('puts a Notes box under the answer that is never saved to the server', functi
     // fields, so the note cannot reach the server. Its id does not start
     // with "c", so the answer script does not take it for an answer box.
     expect($result)->toContain(
-        '<label class="answer-note" for="n_c1_a5">Notes</label>',
+        '<label class="answer-note" for="n_c1_a5" style="display: block;',
+        '>Notes</label>',
+        'style="display: block; width: 100%; height: 6em;',
         '<textarea class="answer-note" id="n_c1_a5" data-confur-note="c1_a5"',
     )
         ->and(strpos($result, 'id="n_c1_a5"'))->toBeGreaterThan(strpos($result, 'id="c1_a5"'))
