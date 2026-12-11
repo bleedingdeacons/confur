@@ -191,7 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const notice = document.createElement('div');
             notice.id = 'confur-tab-notice';
             notice.style.cssText = 'max-width: 640px; margin: 40px auto; padding: 24px; border-left: 4px solid #3498db; background: #e8f4fd; border-radius: 4px; color: #2c3e50;';
-            notice.textContent = 'These answers are already open in another tab or window. Please carry on there, and close this one.';
+            notice.textContent = 'These answers are already open in another tab or window: look for the one whose name is flashing. Please carry on there, and close this one.';
             main.replaceChildren(notice);
 
             // When the other tab goes, this one takes over.
