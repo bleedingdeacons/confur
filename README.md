@@ -66,12 +66,14 @@ Some cycles ask questions of every committee together. They are kept under a com
 [header]                                     "Answers from" the registered group(s)
 [allocated_committee]                        The committee this group was allocated
 [progress_table]                             Per-committee progress table
-[control position="top"]                     Save controls (Draft / Complete)
+[control position="top"]                     Save controls (Start / Draft / Complete)
 [status position="top"]                      Unsaved-changes notice
-[start_answers label="Start"]                Start button: answers stay disabled until pressed
+[start_answers label="Start"]                An extra Start button, wherever the layout wants it
 ```
 
-A new registration's state is **Not Started**. While it is, a page with `[start_answers]` opens not started, so the answer sheet can be shared with a group before anyone writes on it: every answer box, and Save Draft and Save Complete, stay disabled until **Start** is pressed. Saved answers still show in the disabled boxes. Pressing Start saves the registration as a Draft, so from then on the sheet opens ready to type on every visit and every device. A page without the shortcode opens ready to type, as before; its first save moves the registration to Draft or Complete. `label` changes the button text (default "Start"). Registrations from before Not Started existed are Drafts, so they open ready to type.
+A new registration's state is **Not Started**. While it is, the answer page opens not started, so the answer sheet can be shared with a group before anyone writes on it: every answer box, and Save Draft and Save Complete, stay disabled until **Start** is pressed. Disabled boxes are folded down to a single line, and open to their usual size once the sheet is started. `[control]` shows the Start button beside Save Draft and Save Complete, and only while the registration is Not Started. `[start_answers]` puts another wherever the layout wants it; that one stays, disabled, once the sheet is started, and `label` changes its text (default "Start").
+
+Start first asks **"Are you the nominated person adding your group's responses?"** No is the default: it has the focus, Escape answers it, and it leaves the sheet as it was. Yes saves the registration as a Draft, so from then on the sheet opens ready to type on every visit and every device. A page without `[control]` or `[start_answers]` opens ready to type, as before. If the page cannot read the registration's state, it stays not started, and pressing Start asks the server again. Registrations from before Not Started existed are Drafts, so they open ready to type.
 
 `[configure_form]` is retired and renders nothing; it is still registered so older answer pages that contain it do not show the raw shortcode.
 

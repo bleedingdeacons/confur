@@ -241,6 +241,12 @@ class AnswerShortcode
     /**
      * Generate control
      *
+     * Status, last saved, and the Save Draft / Save Complete buttons. It
+     * carries a Start button too, hidden: the answer script shows it only
+     * while the registration is Not Started, and the answer boxes stay
+     * disabled until it is pressed. So every answer page can be started,
+     * whether or not its layout has a [start_answers] button.
+     *
      * @param array<string, mixed> $atts Shortcode attributes
      * @return string Rendered HTML
      */
@@ -251,6 +257,10 @@ class AnswerShortcode
         $html = sprintf('<div><strong>Status: </strong><span id="%sSaveState"></span></div>', $position);
         $html .= sprintf('<div><strong>Last Saved: </strong><span id="%sSaveTime"></span></div>', $position);
         $html .= '<div id="buttons">';
+        $html .= sprintf(
+            '<button type="button" class="submit start-answers" id="%sStart" data-confur-start="control" style="display: none;">Start</button>',
+            $position
+        );
         $html .= sprintf(
             '<button type="button" class="submit" id="%sSubmit" name="submit_answers" value="Draft" disabled>Save Draft</button>',
             $position
@@ -267,10 +277,11 @@ class AnswerShortcode
     /**
      * [start_answers] — the button that opens the answer sheet for typing.
      *
-     * A page with this button opens not started: the answer script keeps
-     * every answer box and save button disabled until it is pressed, so the
-     * sheet can be shared with a group before anyone writes on it. A page
-     * without it opens ready to type, as answer pages always have.
+     * While the registration is Not Started the answer script keeps every
+     * answer box and save button disabled until Start is pressed, so the
+     * sheet can be shared with a group before anyone writes on it. [control]
+     * has a Start button of its own; this one puts another wherever the
+     * layout wants it, and stays (disabled) once the sheet is started.
      *
      * @param array<string, mixed>|string $atts Shortcode attributes: label (default "Start")
      * @return string Rendered HTML
