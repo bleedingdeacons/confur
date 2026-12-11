@@ -17,6 +17,13 @@
  * quiet, so two tabs loading at the same moment can both show the form,
  * which is no worse than before. Without BroadcastChannel the form shows as
  * it always did.
+ *
+ * The notice is not final. The tab with the form says "closed" when it
+ * leaves the page (navigated away, closed, or put in the back/forward
+ * cache), and a tab showing the notice asks again then, and whenever it is
+ * looked at again; once nothing answers it reloads and shows the form. A
+ * tab brought back from the back/forward cache asks too, and steps aside if
+ * another tab took the form while it was away.
  */
 const confurAnswerTabs = (pageName) => {
     const channel = 'BroadcastChannel' in window ? new BroadcastChannel(`confur-answers:${pageName}`) : null;
@@ -57,35 +64,96 @@ const confurAnswerTabs = (pageName) => {
                 callAttention();
             }
         });
+
+        // Leaving the page, for good or into the back/forward cache: either
+        // way this tab can no longer answer, so the tabs waiting on it should
+        // ask again.
+        window.addEventListener('pagehide', () => {
+            if (showing) {
+                channel.postMessage({ type: 'closed' });
+            }
+        });
     }
 
+    // Resolves true when another tab already shows this page's form.
+    const isOpenElsewhere = () => new Promise((resolve) => {
+        if (!channel) {
+            resolve(false);
+            return;
+        }
+
+        const finish = (open) => {
+            clearTimeout(timer);
+            channel.removeEventListener('message', listen);
+            resolve(open);
+        };
+        const listen = (event) => {
+            if (event.data && event.data.type === 'open') {
+                finish(true);
+            }
+        };
+        const timer = setTimeout(() => finish(false), 500);
+
+        channel.addEventListener('message', listen);
+        channel.postMessage({ type: 'open?' });
+    });
+
     return {
-        // Resolves true when another tab already shows this page's form.
-        isOpenElsewhere: () => new Promise((resolve) => {
+        isOpenElsewhere,
+
+        // This tab now shows the form, so it answers the tabs opened after it.
+        // Brought back from the back/forward cache, it asks first: another
+        // tab may have taken the form meanwhile, and two must not save over
+        // each other, so this one reloads and shows the notice instead.
+        showing: () => {
+            showing = true;
+
+            window.addEventListener('pageshow', async (event) => {
+                if (!event.persisted || !channel) {
+                    return;
+                }
+                showing = false;
+                if (await isOpenElsewhere()) {
+                    window.location.reload();
+                    return;
+                }
+                showing = true;
+            });
+        },
+
+        // This tab shows the notice. Ask again when the tab with the form
+        // says it has gone, and whenever this tab is looked at again (a tab
+        // that crashed or was killed says nothing); once nothing answers,
+        // call free(), which reloads to show the form.
+        waitUntilFree: (free) => {
             if (!channel) {
-                resolve(false);
                 return;
             }
 
-            const finish = (open) => {
-                clearTimeout(timer);
-                channel.removeEventListener('message', listen);
-                resolve(open);
-            };
-            const listen = (event) => {
-                if (event.data && event.data.type === 'open') {
-                    finish(true);
+            let asking = false;
+            const askAgain = async () => {
+                if (asking) {
+                    return;
+                }
+                asking = true;
+                const open = await isOpenElsewhere();
+                asking = false;
+                if (!open) {
+                    free();
                 }
             };
-            const timer = setTimeout(() => finish(false), 500);
 
-            channel.addEventListener('message', listen);
-            channel.postMessage({ type: 'open?' });
-        }),
-
-        // This tab now shows the form, so it answers the tabs opened after it.
-        showing: () => {
-            showing = true;
+            channel.addEventListener('message', (event) => {
+                if (event.data && event.data.type === 'closed') {
+                    askAgain();
+                }
+            });
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    askAgain();
+                }
+            });
+            window.addEventListener('focus', askAgain);
         },
     };
 };
@@ -125,6 +193,9 @@ document.addEventListener('DOMContentLoaded', () => {
             notice.style.cssText = 'max-width: 640px; margin: 40px auto; padding: 24px; border-left: 4px solid #3498db; background: #e8f4fd; border-radius: 4px; color: #2c3e50;';
             notice.textContent = 'These answers are already open in another tab or window. Please carry on there, and close this one.';
             main.replaceChildren(notice);
+
+            // When the other tab goes, this one takes over.
+            tabs.waitUntilFree(() => window.location.reload());
             return;
         }
 
