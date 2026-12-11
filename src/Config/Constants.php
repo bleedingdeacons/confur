@@ -13,10 +13,11 @@ class Constants
     public const REGISTER_QUESTION_FORM = 'registration--q4c';
     public const COMPLETION_FIELD = 'completed';
     public const STATUS_FIELD = 'state';
+    public const STATUS_NOT_STARTED = 'Not Started';
     public const STATUS_DRAFT = 'Draft';
     public const STATUS_COMPLETED = 'Complete';
     public const STATUS_CANCELLED = 'Cancelled';
-    public const DEFAULT_STATUS = self::STATUS_DRAFT;
+    public const DEFAULT_STATUS = self::STATUS_NOT_STARTED; // A new registration's state
     public const ANSWER_CUSTOM_TYPE = 'answer';
     public const GROUP_FIELD = 'group';
     public const FELLOW_GROUP_FIELD = 'fellow_group';

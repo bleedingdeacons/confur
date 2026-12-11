@@ -27,6 +27,7 @@ it('gives the answer page script its slug and REST endpoints', function () {
             'slug' => 'abc123_monday_group',
             'statusUrl' => 'https://example.test/wp-json/answer/v1/status/abc123_monday_group',
             'saveUrl' => 'https://example.test/wp-json/confur/v1/answers/abc123_monday_group',
+            'startUrl' => 'https://example.test/wp-json/confur/v1/answers/abc123_monday_group/start',
         ]);
 });
 

@@ -41,7 +41,7 @@ beforeEach(function () {
 });
 
 describe('a new registration', function () {
-    it('gets a title, an unguessable slug, the Draft state and a confirmation', function () {
+    it('gets a title, an unguessable slug, the Not Started state and a confirmation', function () {
         ($this->registration)(1, [Constants::GROUP_FIELD => 100, Constants::EMAIL_FIELD => 'group@example.org']);
         $this->fields[100] = [Constants::ALLOCATION_FIELD => '3'];
 
@@ -50,7 +50,7 @@ describe('a new registration', function () {
         $update = end(WpState::$updatedPosts);
         expect($update['post_title'])->toBe('Answers from Monday Group')
             ->and($update['post_name'])->toMatch('/^[0-9a-f]{16}_monday_group$/')
-            ->and(get_field(Constants::STATUS_FIELD, 1))->toBe('Draft');
+            ->and(get_field(Constants::STATUS_FIELD, 1))->toBe('Not Started');
 
         [$to, $name, , $allocation, $isDuplicate] = $this->mailer->calls('sendConfirmation')[0];
         expect([$to, $name, $allocation, $isDuplicate])->toBe(['group@example.org', 'Monday Group', '3', false]);

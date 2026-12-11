@@ -133,10 +133,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const form = document.getElementById('answer-form');
 
-        // A page with a [start_answers] button opens not started, so a
-        // group can share the sheet before anyone writes on it: every answer
-        // box stays disabled, and the save buttons with them, until Start is
-        // pressed. A page without the button is started from the outset.
+        // A page with a [start_answers] button opens not started while the
+        // registration is Not Started, so a group can share the sheet before
+        // anyone writes on it: every answer box stays disabled, and the save
+        // buttons with them, until Start is pressed. Pressing it saves the
+        // registration as a Draft, so once started it opens started on every
+        // visit and device. The boxes are held disabled while the state loads.
+        // A page without the button is started from the outset.
         const startButton = document.getElementById('startAnswers');
         let started = !startButton;
         const answerBoxes = () => Array.from(form.querySelectorAll('textarea[id^="c"]'));
@@ -144,6 +147,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!started) {
             answerBoxes().forEach(box => { box.disabled = true; });
         }
+
+        const openForTyping = () => {
+            started = true;
+            if (startButton) {
+                startButton.disabled = true;
+            }
+            answerBoxes().forEach(box => { box.disabled = false; });
+        };
 
         const topSubmitButton = document.getElementById('topSubmit');
         const topFinish = document.getElementById('topFinish');
@@ -156,6 +167,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let isDirty = false; // Variable to hold the dirty state
         let state = "Draft";
+        let stateKnown = false; // Whether the server said what state it is in
         let updated ="N/A";
 
         // Create progress indicator element
@@ -214,6 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 console.log(data);
                 if (data) {
                     state = data.state;
+                    stateKnown = true;
                     updated = data.updated;
                     console.log(`Fetched state from server: ${state} ${updated}`);
                 }
@@ -224,6 +237,12 @@ document.addEventListener('DOMContentLoaded', () => {
             console.warn('Fetch error, defaulting to Draft:', error);
         } finally {
             hideProgress();
+        }
+
+        // Started already, here or on another device. A state that could not
+        // be read leaves the sheet not started: pressing Start asks again.
+        if (!started && stateKnown && state !== 'Not Started') {
+            openForTyping();
         }
 
 
@@ -453,15 +472,43 @@ document.addEventListener('DOMContentLoaded', () => {
         topSubmitButton.addEventListener('click', handleSubmit);
         topFinish.addEventListener('click', handleSubmit);
 
-        // Start opens the boxes for typing. The button stays, disabled, so
-        // the page does not jump when it is pressed.
+        // Start saves the registration as started (Not Started becomes
+        // Draft), then opens the boxes for typing. The button stays,
+        // disabled, so the page does not jump when it is pressed. If the
+        // server refuses (a cancelled registration, say) the sheet stays as
+        // it was and the group is told why.
         if (startButton) {
-            startButton.addEventListener('click', () => {
-                started = true;
-                startButton.disabled = true;
-                answerBoxes().forEach(box => { box.disabled = false; });
+            startButton.addEventListener('click', async () => {
+                showProgress('Starting...');
+
+                try {
+                    const response = await fetch(config.startUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: '{}',
+                    });
+                    const body = await response.json().catch(() => null);
+
+                    if (!response.ok || !body || typeof body.state !== 'string') {
+                        const error = new Error('Starting failed');
+                        error.serverMessage = body && body.message;
+                        throw error;
+                    }
+
+                    state = body.state;
+                    updated = body.updated;
+                } catch (error) {
+                    hideProgress();
+                    console.error('Error starting answers:', error);
+                    alert(error.serverMessage || 'Failed to Start. Please try again! Contact Support');
+                    return;
+                }
+
+                hideProgress();
+                openForTyping();
                 updateDirtyIndicators();
                 updateFinishButtons();
+                updateState();
             });
         }
         //bottomSubmitButton.addEventListener('click', handleSubmit);

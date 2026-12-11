@@ -23,6 +23,10 @@ use Confur\Storage\AnswerStore;
  *   every question in the set — otherwise it is saved as a Draft and the
  *   group is told how many remain;
  * - Complete records the completion time and thanks the group by email.
+ *
+ * start() is the Start button on an answer page: it moves a Not Started
+ * registration to Draft and writes nothing else. A save does the same as a
+ * side effect, since it always lands on Draft or Complete.
  */
 class SaveAnswers
 {
@@ -71,6 +75,37 @@ class SaveAnswers
         // Shown to the group as the status endpoint shows it (the field's
         // return format), so the page reads the same before and after a save.
         return new SaveResult($state, SaveTime::display($updated), $message ?? 'Answers Saved as ' . $state->value);
+    }
+
+    /**
+     * The group pressed Start: a Not Started registration becomes a Draft.
+     *
+     * Only the state changes. The last-saved time is left alone, because no
+     * answers were saved. Starting one that has already started changes
+     * nothing, so a second device pressing Start is harmless.
+     *
+     * @throws SubmissionRejected When the post cannot take answers.
+     */
+    public function start(int $postId): SaveResult
+    {
+        $this->assertWritable($postId);
+
+        $stored = get_field(Constants::STATUS_FIELD, $postId);
+        $state = AnswerState::orDraft($stored);
+
+        if ($state === AnswerState::NotStarted) {
+            $state = AnswerState::Draft;
+            update_field(Constants::STATUS_FIELD, $state->value, $postId);
+            self::logInfo('Answers started', ['post_id' => $postId]);
+        }
+
+        $updated = (string) get_field(Constants::UPDATED_FIELD, $postId);
+
+        return new SaveResult(
+            $state,
+            $updated !== '' ? SaveTime::display($updated) : 'N/A',
+            'Answers Started'
+        );
     }
 
     /**
