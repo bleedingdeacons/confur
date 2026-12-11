@@ -31,8 +31,8 @@ it('rejects an unknown tradition number', function () {
 });
 
 it('renders a valid concept number', function () {
-    $out = (new ConceptShortcode())->render(['number' => ' 12 ']);
-    expect($out)->toContain('Concept 12.', 'General Warranties', 'smf-195_the_twelve_concepts_of_aa_long_form.pdf');
+    $out = (new ConceptShortcode())->render(['number' => ' 5 ']);
+    expect($out)->toContain('Concept 5.', 'Right of Appeal', 'smf-195_the_twelve_concepts_of_aa_long_form.pdf');
 });
 
 it('rejects an unknown concept number', function () {
