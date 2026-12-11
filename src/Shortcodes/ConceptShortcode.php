@@ -9,19 +9,23 @@ use Confur\Utils\HtmlHelper;
  */
 class ConceptShortcode
 {
+    /**
+     * The short form of the Twelve Concepts for World Service, as published in
+     * A.A. service material SMF-114 (Rev. 11/21).
+     */
     private const CONCEPTS = [
-        1 => 'Final Responsibility & Authority: Ultimate authority and final responsibility for A.A. services always rest with the collective conscience of the fellowship as a whole.',
-        2 => 'General Service Conference: Groups delegate active maintenance of world (or national) services to the General Service Conference, making it the active voice and conscience of the fellowship.',
-        3 => 'Right of Decision: Service bodies and trusted servants are given the "Right of Decision" to act on matters within their scope and use their best judgment.',
-        4 => 'Right of Participation: A "Right of Participation" ensures all parts of the fellowship have a voice and proportional representation.',
-        5 => 'Right of Appeal: A "Right of Appeal" protects minority opinions and ensures grievances or petitions get a fair hearing.',
-        6 => 'Trustees & Initiative: The General Service Board (made up of trustees) holds chief initiative and active responsibility in managing service affairs.',
-        7 => 'Charters & Authority: The board\'s charter and bylaws are legal instruments, while the Conference\'s authority rests on tradition and A.A.\'s purse strings.',
-        8 => 'Planning & Administration: Trustees act as principal planners and administrators of overall policy and finances, overseeing day-to-day service offices.',
-        9 => 'Good Service Leadership: Strong, capable leadership at all service levels is vital to keep A.A. healthy and effective.',
-        10 => 'Equal Authority & Responsibility: Every service responsibility should be matched by an equal, clearly defined amount of authority.',
-        11 => 'Committees & Staff: Trustees should be supported by capable committees, executives, staff, and consultants.',
-        12 => 'General Warranties: The Conference operates under spiritual warranties—staying democratic, non-punitive, non-governmental, financially prudent, and free of dangerous wealth, power, or public controversy.'
+        1 => 'Final responsibility and ultimate authority for A.A. world services should always reside in the collective conscience of our whole Fellowship.',
+        2 => 'The General Service Conference of A.A. has become, for nearly every practical purpose, the active voice and the effective conscience of our whole society in its world affairs.',
+        3 => 'To insure effective leadership, we should endow each element of A.A.—the Conference, the General Service Board and its service corporations, staffs, committees, and executives—with a traditional “Right of Decision.”',
+        4 => 'At all responsible levels, we ought to maintain a traditional “Right of Participation,” allowing a voting representation in reasonable proportion to the responsibility that each must discharge.',
+        5 => 'Throughout our structure, a traditional “Right of Appeal” ought to prevail, so that minority opinion will be heard and personal grievances receive careful consideration.',
+        6 => 'The Conference recognizes that the chief initiative and active responsibility in most world service matters should be exercised by the trustee members of the Conference acting as the General Service Board.',
+        7 => 'The Charter and Bylaws of the General Service Board are legal instruments, empowering the trustees to manage and conduct world service affairs. The Conference Charter is not a legal document; it relies upon tradition and the A.A. purse for final effectiveness.',
+        8 => 'The trustees are the principal planners and administrators of over-all policy and finance. They have custodial oversight of the separately incorporated and constantly active services, exercising this through their ability to elect all the directors of these entities.',
+        9 => 'Good service leadership at all levels is indispensable for our future functioning and safety. Primary world service leadership, once exercised by the founders, must necessarily be assumed by the trustees.',
+        10 => 'Every service responsibility should be matched by an equal service authority, with the scope of such authority well defined.',
+        11 => 'The trustees should always have the best possible committees, corporate service directors, executives, staffs, and consultants. Composition, qualifications, induction procedures, and rights and duties will always be matters of serious concern.',
+        12 => 'The Conference shall observe the spirit of A.A. tradition, taking care that it never becomes the seat of perilous wealth or power; that sufficient operating funds and reserve be its prudent financial principle; that it place none of its members in a position of unqualified authority over others; that it reach all important decisions by discussion, vote, and whenever possible, substantial unanimity; that its actions never be personally punitive nor an incitement to public controversy; that it never perform acts of government; that, like the Society it serves, it will always remain democratic in thought and action.'
     ];
 
     /**
