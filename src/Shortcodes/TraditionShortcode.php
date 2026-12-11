@@ -41,9 +41,8 @@ class TraditionShortcode
 
         $traditionText = self::TRADITIONS[$number];
         $pdfUrl = "https://www.aa.org/sites/default/files/2022-01/en_tradition{$number}.pdf";
-        $pdfName = "en_tradition{$number}.pdf";
 
-        $pdfLink = HtmlHelper::generatePdfLink($pdfUrl, $pdfName, '(Long Form)');
+        $pdfLink = HtmlHelper::generatePdfLink($pdfUrl, '(Long Form)');
 
         return "Tradition {$number}. \"{$traditionText}\" {$pdfLink}";
     }

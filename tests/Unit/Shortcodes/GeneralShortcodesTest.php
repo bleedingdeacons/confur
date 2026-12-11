@@ -48,12 +48,30 @@ it('returns the content from linkEmail without an address', function () {
 });
 
 it('renders generatePdfLink on the happy path', function () {
-    $out = $this->sc->generatePdfLink(['url' => 'http://x/f.pdf', 'name' => 'f.pdf'], 'Get');
-    expect($out)->toContain('<div>', 'download="f.pdf"');
+    $out = $this->sc->generatePdfLink(['url' => 'http://x/f.pdf'], 'Get');
+    expect($out)->toContain('<div>', 'href="http://x/f.pdf"', 'target="_blank"', '>Get</a>')
+        ->not->toContain('download');
 });
 
+it('opens the pdf at the page given', function () {
+    $out = $this->sc->generatePdfLink(['url' => 'http://x/f.pdf', 'page' => ' 306 '], 'Get');
+    expect($out)->toContain('href="http://x/f.pdf#page=306"');
+});
+
+it('ignores the old name attribute', function () {
+    $out = $this->sc->generatePdfLink(['url' => 'http://x/f.pdf', 'name' => 'f.pdf'], 'Get');
+    expect($out)->toContain('href="http://x/f.pdf"')
+        ->not->toContain('f.pdf">', 'title=');
+});
+
+it('reports a page that is not a whole number from 1', function (string $page) {
+    $out = $this->sc->generatePdfLink(['url' => 'http://x/f.pdf', 'page' => $page], 'Get');
+    expect($out)->toContain('generatePdfLink error: page must be a whole number from 1')
+        ->not->toContain('<a ');
+})->with(['zero' => ['0'], 'negative' => ['-2'], 'text' => ['ten'], 'decimal' => ['1.5']]);
+
 it('reports missing parameters from generatePdfLink', function () {
-    $out = $this->sc->generatePdfLink(['url' => '', 'name' => ''], 'x');
+    $out = $this->sc->generatePdfLink(['url' => ''], 'x');
     expect($out)->toContain('Missing required parameters');
 });
 
@@ -106,7 +124,7 @@ it('returns an error from linkEmail when it throws', function () {
 it('returns an error from generatePdfLink when it throws', function () {
     strictEscaping();
 
-    $out = $this->sc->generatePdfLink(['url' => ['array'], 'name' => 'f.pdf'], 'x');
+    $out = $this->sc->generatePdfLink(['url' => ['array']], 'x');
     expect($out)->toContain('generatePdfLink error');
 });
 

@@ -52,10 +52,26 @@ namespace Tests\Unit\Utils {
 
     covers(HtmlHelper::class);
 
-    it('generates a PDF link', function () {
-        $html = HtmlHelper::generatePdfLink('http://x/f.pdf', 'f.pdf', 'Download');
-        expect($html)->toContain('href="http://x/f.pdf"', 'download="f.pdf"', '>Download</a>');
+    it('generates a PDF link that opens in a new tab', function () {
+        $html = HtmlHelper::generatePdfLink('http://x/f.pdf', 'Download');
+        expect($html)->toContain('href="http://x/f.pdf"', 'target="_blank"', '>Download</a>')
+            ->not->toContain('download=');
     });
+
+    it('opens a PDF link at the given page', function () {
+        expect(HtmlHelper::generatePdfLink('http://x/f.pdf', 'Read', 12))
+            ->toContain('href="http://x/f.pdf#page=12"');
+    });
+
+    it('replaces a fragment the URL already had when given a page', function () {
+        expect(HtmlHelper::generatePdfLink('http://x/f.pdf#page=3', 'Read', 12))
+            ->toContain('href="http://x/f.pdf#page=12"');
+    });
+
+    it('leaves the URL alone without a page', function (?int $page) {
+        expect(HtmlHelper::generatePdfLink('http://x/f.pdf#page=3', 'Read', $page))
+            ->toContain('href="http://x/f.pdf#page=3"');
+    })->with(['no page' => [null], 'zero' => [0]]);
 
     it('creates a link', function () {
         $html = HtmlHelper::createLink('http://x', 'btn', 'Go');
@@ -136,7 +152,7 @@ namespace Tests\Unit\Utils {
         });
 
         it('escapes the content and URL in generatePdfLink', function () {
-            $html = HtmlHelper::generatePdfLink('javascript:alert(1)', 'r.pdf', '<script>alert(1)</script>');
+            $html = HtmlHelper::generatePdfLink('javascript:alert(1)', '<script>alert(1)</script>', 2);
 
             expect($html)->not->toContain('javascript:')
                 ->not->toContain('<script');

@@ -87,7 +87,7 @@ These four are also shipped by the Amber plugin; whichever loads first registers
 ```text
 [open_new_link href="url" class="…"]Link[/open_new_link]  Link that opens in a new tab
 [open_email address="x@y" subject="…"]Text[/open_email]   Mailto link
-[pdf_link url="…" name="file.pdf"]Link[/pdf_link]         Inline PDF download link
+[pdf_link url="…" page="12"]Link[/pdf_link]               PDF link that opens in a new tab, at page 12 if given
 [days_remaining end_date="2024-12-31" extend_by="0"]     Countdown to deadline
 ```
 
