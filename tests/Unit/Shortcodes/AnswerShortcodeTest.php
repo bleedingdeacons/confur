@@ -70,6 +70,29 @@ it('generates an answer field with no existing value', function () {
     );
 });
 
+it('puts a Notes box under the answer that is never saved to the server', function () {
+    $this->answerRepositoryMock
+        ->shouldReceive('getValue')
+        ->with('c1_a5')
+        ->once()
+        ->andReturn('');
+
+    $result = $this->shortcode->generateAnswerField([
+        'committee' => '1',
+        'question' => '5'
+    ]);
+
+    // After the answer, and with no name: a save sends only named cN_aM
+    // fields, so the note cannot reach the server. Its id does not start
+    // with "c", so the answer script does not take it for an answer box.
+    expect($result)->toContain(
+        '<label class="answer-note" for="n_c1_a5">Notes</label>',
+        '<textarea class="answer-note" id="n_c1_a5" data-confur-note="c1_a5"',
+    )
+        ->and(strpos($result, 'id="n_c1_a5"'))->toBeGreaterThan(strpos($result, 'id="c1_a5"'))
+        ->and($result)->toMatch('/<textarea class="answer-note"(?![^>]*\bname=)[^>]*>/');
+});
+
 it('generates an answer field with an existing value', function () {
     $existingAnswer = 'This is my existing answer';
 

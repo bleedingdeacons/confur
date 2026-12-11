@@ -220,20 +220,65 @@ document.addEventListener('DOMContentLoaded', () => {
         let started = startButtons.length === 0;
         const answerBoxes = () => Array.from(form.querySelectorAll('textarea[id^="c"]'));
 
-        // A disabled box is folded down to a single line, so a sheet not yet
-        // started is short to scroll through; it opens to its usual size
-        // (the theme's) when the sheet is started.
+        // A disabled box is folded down to a single line and greyed out, so
+        // a sheet not yet started is short to scroll through and plainly not
+        // for typing in; it opens to its usual size and look (the theme's)
+        // when the sheet is started.
+        const lockedStyle = {
+            height: '2.6em',
+            minHeight: '0',
+            resize: 'none',
+            overflow: 'hidden',
+            backgroundColor: '#e9ecef',
+            color: '#6c757d',
+            cursor: 'not-allowed',
+        };
         const lockBox = (box) => {
             box.disabled = true;
-            box.style.height = '2.6em';
-            box.style.minHeight = '0';
-            box.style.resize = 'none';
-            box.style.overflow = 'hidden';
+            Object.assign(box.style, lockedStyle);
         };
         const unlockBox = (box) => {
             box.disabled = false;
-            ['height', 'minHeight', 'resize', 'overflow'].forEach(property => { box.style[property] = ''; });
+            Object.keys(lockedStyle).forEach(property => { box.style[property] = ''; });
         };
+
+        // Notes: a box under each answer for whoever is at this browser to
+        // jot down thoughts on the question. They live in this browser's
+        // localStorage only. The boxes have no name, so a save never sends
+        // them, and they stay open while the answers are locked: reading
+        // the sheet and making notes before Start is the point of sharing
+        // it Not Started.
+        const notesStorageName = `${localStorageName}:notes`;
+        const readNotes = () => {
+            try {
+                return JSON.parse(localStorage.getItem(notesStorageName)) || {};
+            } catch (error) {
+                return {};
+            }
+        };
+        const noteBoxes = Array.from(form.querySelectorAll('textarea[data-confur-note]'));
+        const savedNotes = readNotes();
+        noteBoxes.forEach(box => {
+            const question = box.dataset.confurNote;
+            box.value = typeof savedNotes[question] === 'string' ? savedNotes[question] : '';
+            box.addEventListener('input', () => {
+                const notes = readNotes();
+                if (box.value.trim() === '') {
+                    delete notes[question];
+                } else {
+                    notes[question] = box.value;
+                }
+                try {
+                    if (Object.keys(notes).length === 0) {
+                        localStorage.removeItem(notesStorageName);
+                    } else {
+                        localStorage.setItem(notesStorageName, JSON.stringify(notes));
+                    }
+                } catch (error) {
+                    console.warn('Could not keep the notes in this browser:', error);
+                }
+            });
+        });
 
         if (!started) {
             answerBoxes().forEach(lockBox);

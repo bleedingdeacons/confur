@@ -48,7 +48,7 @@ describe('a new registration', function () {
         ($this->service)()->register(1);
 
         $update = end(WpState::$updatedPosts);
-        expect($update['post_title'])->toBe('Answers from Monday Group')
+        expect($update['post_title'])->toBe('Monday Group')
             ->and($update['post_name'])->toMatch('/^[0-9a-f]{16}_monday_group$/')
             ->and(get_field(Constants::STATUS_FIELD, 1))->toBe('Not Started');
 

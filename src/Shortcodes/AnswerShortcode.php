@@ -79,7 +79,17 @@ class AnswerShortcode
             $safeValue
         );
 
-        return $label . $textarea . $textareaExisting;
+        // A note on the question, for whoever is at this browser. It has no
+        // name, so it is never part of a save: the answer script keeps it in
+        // this browser's localStorage and nowhere else.
+        $notes = sprintf(
+            '<label class="answer-note" for="n_%1$s">Notes</label>'
+            . '<textarea class="answer-note" id="n_%1$s" data-confur-note="%1$s" '
+            . 'placeholder="Your notes on this question. Kept on this device only, never sent or shared."></textarea>',
+            esc_attr($name)
+        );
+
+        return $label . $textarea . $textareaExisting . $notes;
     }
 
     /**
