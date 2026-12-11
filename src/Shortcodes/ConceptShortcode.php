@@ -45,9 +45,8 @@ class ConceptShortcode
 
         $conceptText = self::CONCEPTS[$number];
         $pdfUrl = "https://aaws.widen.net/content/7db5axmhcu/pdf/smf-195_the_twelve_concepts_of_aa_long_form.pdf";
-        $pdfName = "ConceptsLongForm.pdf";
 
-        $pdfLink = HtmlHelper::generatePdfLink($pdfUrl, $pdfName, '(Long Form)');
+        $pdfLink = HtmlHelper::generatePdfLink($pdfUrl, '(Long Form)');
 
         return "Concept {$number}. “{$conceptText}” {$pdfLink}";
     }

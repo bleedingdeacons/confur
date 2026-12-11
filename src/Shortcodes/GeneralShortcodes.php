@@ -88,6 +88,9 @@ if (!class_exists(__NAMESPACE__ . '\\GeneralShortcodes')) {
         /**
          * Generate PDF link
          *
+         * [pdf_link url="…" page="12"]Text[/pdf_link]. page is optional: given
+         * a whole number, the PDF opens at that page.
+         *
          * @param array<string, mixed> $atts Shortcode attributes
          * @param string|null $content Shortcode content
          * @return string Rendered HTML
@@ -97,28 +100,33 @@ if (!class_exists(__NAMESPACE__ . '\\GeneralShortcodes')) {
             try {
                 $atts = shortcode_atts([
                     'url' => '',
-                    'name' => ''
+                    'page' => ''
                 ], $atts);
 
-                if (empty($atts['url']) || empty($atts['name'])) {
+                if (empty($atts['url'])) {
                     return '[generatePdfLink error: Missing required parameters | url="'
-                        . esc_html((string) ($atts['url'] ?? '')) . '", name="'
-                        . esc_html((string) ($atts['name'] ?? '')) . '"]';
+                        . esc_html((string) ($atts['url'] ?? '')) . '"]';
+                }
+
+                $page = trim((string) $atts['page']);
+                if ($page !== '' && (!ctype_digit($page) || (int) $page < 1)) {
+                    return '[generatePdfLink error: page must be a whole number from 1 | url="'
+                        . esc_html((string) $atts['url']) . '", page="' . esc_html($page) . '"]';
                 }
 
                 return '<div>' . HtmlHelper::generatePdfLink(
                     $atts['url'],
-                    $atts['name'],
                     // WordPress passes null for a self-closing shortcode,
                     // which is the usual way to write this one.
-                    $content ?? ''
+                    $content ?? '',
+                    $page === '' ? null : (int) $page
                 ) . '</div>';
             } catch (Throwable $e) {
                 return sprintf(
-                    '[generatePdfLink error: %s | url="%s", name="%s"]',
+                    '[generatePdfLink error: %s | url="%s", page="%s"]',
                     esc_html($e->getMessage()),
                     esc_html((string) ($atts['url'] ?? '')),
-                    esc_html((string) ($atts['name'] ?? ''))
+                    esc_html((string) ($atts['page'] ?? ''))
                 );
             }
         }
