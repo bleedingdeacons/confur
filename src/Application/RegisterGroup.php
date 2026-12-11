@@ -69,7 +69,9 @@ class RegisterGroup
         // saves from a page without the button (see SaveAnswers).
         update_field(Constants::STATUS_FIELD, AnswerState::NotStarted->value, $postId);
 
-        $postData = ['ID' => $postId, 'post_title' => 'Answers from ' . $groupName];
+        // The group's name alone: the answer page's [header] says "Answers
+        // from", and the admin lists read better without it on every row.
+        $postData = ['ID' => $postId, 'post_title' => $groupName];
         $slug = self::unguessableSlug($groupName);
 
         // Without a slug, leave post_name out and let WordPress derive one,
