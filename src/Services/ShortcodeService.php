@@ -47,6 +47,7 @@ class ShortcodeService
         'progress_table',
         'control',
         'allocated_committee',
+        'start_answers',
     ];
 
     /** Every tag Confur may register. */
@@ -114,6 +115,7 @@ class ShortcodeService
             'progress_table' => [$this->answerShortcode, 'generateProgressTable'],
             'control' => [$this->answerShortcode, 'generateControl'],
             'allocated_committee' => [$this->answerShortcode, 'generateAllocatedCommittee'],
+            'start_answers' => [$this->answerShortcode, 'generateStartButton'],
         ];
     }
 }

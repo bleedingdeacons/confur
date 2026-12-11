@@ -265,6 +265,30 @@ class AnswerShortcode
     }
 
     /**
+     * [start_answers] — the button that opens the answer sheet for typing.
+     *
+     * A page with this button opens not started: the answer script keeps
+     * every answer box and save button disabled until it is pressed, so the
+     * sheet can be shared with a group before anyone writes on it. A page
+     * without it opens ready to type, as answer pages always have.
+     *
+     * @param array<string, mixed>|string $atts Shortcode attributes: label (default "Start")
+     * @return string Rendered HTML
+     */
+    public function generateStartButton(array|string $atts = []): string
+    {
+        // WordPress passes an empty string, not an array, when the
+        // shortcode has no attributes.
+        $atts = is_array($atts) ? $atts : [];
+        $label = trim(sanitize_text_field((string) ($atts['label'] ?? '')));
+
+        return sprintf(
+            '<div id="start"><button type="button" class="submit start-answers" id="startAnswers">%s</button></div>',
+            esc_html($label !== '' ? $label : 'Start')
+        );
+    }
+
+    /**
      * Generate allocated committee display
      *
      * Displays "Allocated Committee (Number)" if the registration's group

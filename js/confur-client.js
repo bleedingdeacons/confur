@@ -133,6 +133,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const form = document.getElementById('answer-form');
 
+        // A page with a [start_answers] button opens not started, so a
+        // group can share the sheet before anyone writes on it: every answer
+        // box stays disabled, and the save buttons with them, until Start is
+        // pressed. A page without the button is started from the outset.
+        const startButton = document.getElementById('startAnswers');
+        let started = !startButton;
+        const answerBoxes = () => Array.from(form.querySelectorAll('textarea[id^="c"]'));
+
+        if (!started) {
+            answerBoxes().forEach(box => { box.disabled = true; });
+        }
 
         const topSubmitButton = document.getElementById('topSubmit');
         const topFinish = document.getElementById('topFinish');
@@ -283,6 +294,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 //bottomSubmit.disabled = !isDirty;
                 topSubmit.disabled = !isDirty;
             }
+
+            // Nothing is saved before the sheet is started.
+            if (!started) {
+                topSubmit.disabled = true;
+            }
         };
 
         // Enable/disable finish buttons
@@ -315,6 +331,11 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 topFinish.disabled = true;
                 //bottomFinish.disabled = true;
+            }
+
+            // Nothing is saved before the sheet is started.
+            if (!started) {
+                topFinish.disabled = true;
             }
         };
 
@@ -431,6 +452,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
         topSubmitButton.addEventListener('click', handleSubmit);
         topFinish.addEventListener('click', handleSubmit);
+
+        // Start opens the boxes for typing. The button stays, disabled, so
+        // the page does not jump when it is pressed.
+        if (startButton) {
+            startButton.addEventListener('click', () => {
+                started = true;
+                startButton.disabled = true;
+                answerBoxes().forEach(box => { box.disabled = false; });
+                updateDirtyIndicators();
+                updateFinishButtons();
+            });
+        }
         //bottomSubmitButton.addEventListener('click', handleSubmit);
         //bottomFinish.addEventListener('click', handleSubmit);
 

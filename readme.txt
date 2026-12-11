@@ -43,7 +43,7 @@ Under the **Questions for Conference** sidebar menu. The Status screen shows sub
 
 = What shortcodes are available? =
 
-`[answer]`, `[question]`, `[committee]`, `[start_committee]`, `[end_committee]`, `[header]`, `[progress_table]`, `[control]`, `[status]`, `[allocated_committee]`, `[configure_form]`, `[days_remaining]`, plus AA-programme shortcodes `[step]`, `[tradition]` and `[concept]`, and general utilities `[open_new_link]`, `[open_email]`, `[pdf_link]`. See README.md for full parameters.
+`[answer]`, `[question]`, `[committee]`, `[start_committee]`, `[end_committee]`, `[header]`, `[progress_table]`, `[control]`, `[status]`, `[allocated_committee]`, `[start_answers]`, `[configure_form]`, `[days_remaining]`, plus AA-programme shortcodes `[step]`, `[tradition]` and `[concept]`, and general utilities `[open_new_link]`, `[open_email]`, `[pdf_link]`. See README.md for full parameters.
 
 == Changelog ==
 
