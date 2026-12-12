@@ -79,7 +79,7 @@ Under each answer box `[answer]` puts a **Notes** box, for whoever is at the bro
 
 A new registration's answer post is titled with the group's name alone (before 3.18 it was "Answers from <group>"), and so is the answer page's `[header]`.
 
-`[progress_table]` lays the committees out in six equal columns, each with its status under its name. Where the page is too narrow for six it uses fewer, and the rest flow onto the next row. It fills whatever column it is placed in, so it needs a full-width row to show six. The style is `.confur-progress`, with no specificity, so any theme or Divi rule overrides it.
+`[progress_table]` lays the committees out in six equal columns, each with its status under its name. Where the page is too narrow for six it uses fewer, and the rest flow onto the next row. It fills whatever column it is placed in, so it needs a full-width row to show six. `[control]` puts its buttons in the same columns, side by side. The styles are `.confur-progress` and `.confur-buttons`, with no specificity, so any theme or Divi rule overrides them. (The buttons used to be `div#buttons`; CSS written for that id no longer applies.)
 
 `[configure_form]` is retired and renders nothing; it is still registered so older answer pages that contain it do not show the raw shortcode.
 

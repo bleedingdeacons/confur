@@ -267,20 +267,23 @@ it('generates the progress table', function () {
         ->toContain('Not Started');
 });
 
-it('enqueues the progress style only when the table renders', function () {
+it('enqueues the column style only when the table or a control renders', function (callable $render) {
     expect(WpState::$enqueued)->toBe([]);
 
-    $this->shortcode->generateProgressTable();
+    $render($this->shortcode);
 
-    expect(WpState::$enqueued)->toBe([['fn' => 'wp_enqueue_style', 'handle' => AnswerShortcode::PROGRESS_STYLE_HANDLE]]);
-});
+    expect(WpState::$enqueued)->toBe([['fn' => 'wp_enqueue_style', 'handle' => AnswerShortcode::COLUMNS_STYLE_HANDLE]]);
+})->with([
+    'the progress table' => [fn (AnswerShortcode $s) => $s->generateProgressTable()],
+    'a control' => [fn (AnswerShortcode $s) => $s->generateControl(['position' => 'top'])],
+]);
 
-it('registers the progress style with the shortcodes', function () {
+it('registers the column style with the shortcodes', function () {
     (new ShortcodeService())->registerShortcodes();
 
     expect(WpState::$enqueued)->toContain(
-        ['fn' => 'wp_register_style', 'handle' => AnswerShortcode::PROGRESS_STYLE_HANDLE],
-        ['fn' => 'wp_add_inline_style', 'handle' => AnswerShortcode::PROGRESS_STYLE_HANDLE]
+        ['fn' => 'wp_register_style', 'handle' => AnswerShortcode::COLUMNS_STYLE_HANDLE],
+        ['fn' => 'wp_add_inline_style', 'handle' => AnswerShortcode::COLUMNS_STYLE_HANDLE]
     );
 });
 
@@ -298,15 +301,17 @@ it('builds the progress table from the question set', function () {
 it('generates a control with a position', function () {
     $result = $this->shortcode->generateControl(['position' => 'bottom']);
 
-    expect($result)->toContain(
-        '<span id="bottomSaveState"></span>',
-        '<span id="bottomSaveTime"></span>',
-        'id="bottomSubmit"',
-        'id="bottomFinish"',
-        'Save Draft',
-        'Save Complete',
-        'disabled',
-    )
+    expect($result)->toStartWith('<div class="confur-buttons">')
+        ->not->toContain('id="buttons"')
+        ->toContain(
+            '<span id="bottomSaveState"></span>',
+            '<span id="bottomSaveTime"></span>',
+            'id="bottomSubmit"',
+            'id="bottomFinish"',
+            'Save Draft',
+            'Save Complete',
+            'disabled',
+        )
         ->and(strpos($result, 'id="bottomSaveState"'))->toBeGreaterThan(strpos($result, 'id="bottomFinish"'))
         ->and(strpos($result, 'id="bottomSaveTime"'))->toBeGreaterThan(strpos($result, 'id="bottomSaveState"'));
 });
