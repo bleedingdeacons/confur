@@ -286,6 +286,8 @@ class AnswerShortcode
      * pressed. So every answer page can be started, whether or not its layout
      * has a [start_answers] button.
      *
+     * The wrapper is what the answer script hides on a cancelled registration.
+     *
      * @param array<string, mixed> $atts Shortcode attributes
      * @return string Rendered HTML
      */
@@ -297,7 +299,7 @@ class AnswerShortcode
 
         // A class, not the id "buttons" it had: a page can have two controls,
         // and the answer layout's own CSS stacked the buttons by that id.
-        $html = '<div class="confur-buttons">';
+        $html = '<div class="confur-control"><div class="confur-buttons">';
         $html .= sprintf(
             '<button type="button" class="submit start-answers" id="%sStart" data-confur-start="control" style="display: none;">Start</button>',
             $position
@@ -313,6 +315,7 @@ class AnswerShortcode
         $html .= '</div>';
         $html .= sprintf('<div><strong>Status: </strong><span id="%sSaveState"></span></div>', $position);
         $html .= sprintf('<div><strong>Last Saved: </strong><span id="%sSaveTime"></span></div>', $position);
+        $html .= '</div>';
 
         return $html;
     }

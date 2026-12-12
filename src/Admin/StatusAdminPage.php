@@ -390,18 +390,12 @@ class StatusAdminPage
             $contact1Html = isset($contacts[0]) ? $this->contactTelephoneLink($contacts[0]) : '-';
             $contact2Html = isset($contacts[1]) ? $this->contactTelephoneLink($contacts[1]) : '-';
 
-            // A group can run more than one meeting; list them all, and link
-            // the group's name to the first. The group's own permalink is no
-            // use here: TSML groups have no public page.
+            // A group can run more than one meeting; list them all.
             $days = [];
             $times = [];
-            $meetingUrl = '';
             foreach ($group->getMeetings() as $meeting) {
                 $days[] = $this->getDayName($meeting->getDay());
                 $times[] = $meeting->getTime();
-                if ($meetingUrl === '') {
-                    $meetingUrl = $meeting->getUrl();
-                }
             }
             $day = implode(', ', $days);
             $time = implode(', ', $times);
@@ -412,8 +406,7 @@ class StatusAdminPage
                     'answer_id' => null,
                     'name' => $group->getTitle(),
                     'is_registered' => false,
-                    'answer_url' => '',
-                    'meeting_url' => $meetingUrl,
+                    'edit_url' => '',
                     'status_label' => 'Unregistered',
                     'status_class' => 'unregistered',
                     'email_html' => '-',
@@ -457,9 +450,8 @@ class StatusAdminPage
                     'answer_id' => $item['answersId'],
                     'name' => RegisterGroup::groupName((int) $item['groupId'], $item['fellowGroupId'] ?? null),
                     'is_registered' => true,
-                    // The page the group itself uses, not the edit screen.
-                    'answer_url' => get_permalink($item['answersId']) ?: '',
-                    'meeting_url' => $meetingUrl,
+                    // Null for a user who may not edit this answer.
+                    'edit_url' => get_edit_post_link($item['answersId']) ?? '',
                     'status_label' => $statusInfo['label'],
                     'status_class' => $statusInfo['class'],
                     'email_html' => $emailHtml,

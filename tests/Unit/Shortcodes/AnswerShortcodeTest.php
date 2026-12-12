@@ -301,7 +301,7 @@ it('builds the progress table from the question set', function () {
 it('generates a control with a position', function () {
     $result = $this->shortcode->generateControl(['position' => 'bottom']);
 
-    expect($result)->toStartWith('<div class="confur-buttons">')
+    expect($result)->toStartWith('<div class="confur-control"><div class="confur-buttons">')
         ->not->toContain('id="buttons"')
         ->toContain(
             '<span id="bottomSaveState"></span>',

@@ -293,19 +293,22 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         // A cancelled registration takes no answers (the server refuses them
-        // too), so its sheet stays closed: no answer boxes, and a notice where
-        // [control]'s buttons were.
+        // too), so its sheet stays closed: no answer boxes, [progress_table]
+        // or [days_remaining], and a notice in place of [control].
         const closeCancelled = () => {
             started = false;
             answerBoxes().forEach(hideBox);
             startButtons.forEach(button => { button.style.display = 'none'; });
-            form.querySelectorAll('.confur-buttons').forEach(buttons => {
+            form.querySelectorAll('.confur-progress, .confur-days-remaining').forEach(part => {
+                part.style.display = 'none';
+            });
+            form.querySelectorAll('.confur-control').forEach(control => {
                 const notice = document.createElement('div');
                 notice.className = 'confur-cancelled-notice';
                 notice.style.cssText = 'margin: 0 0 12px; padding: 12px 16px; border-left: 4px solid #c0392b; background: #fdecea; border-radius: 4px; color: #2c3e50;';
                 notice.textContent = 'This registration has been cancelled.';
-                buttons.before(notice);
-                buttons.style.display = 'none';
+                control.before(notice);
+                control.style.display = 'none';
             });
         };
 
