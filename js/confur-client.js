@@ -292,6 +292,23 @@ document.addEventListener('DOMContentLoaded', () => {
             answerBoxes().forEach(showBox);
         };
 
+        // A cancelled registration takes no answers (the server refuses them
+        // too), so its sheet stays closed: no answer boxes, and a notice where
+        // [control]'s buttons were.
+        const closeCancelled = () => {
+            started = false;
+            answerBoxes().forEach(hideBox);
+            startButtons.forEach(button => { button.style.display = 'none'; });
+            form.querySelectorAll('.confur-buttons').forEach(buttons => {
+                const notice = document.createElement('div');
+                notice.className = 'confur-cancelled-notice';
+                notice.style.cssText = 'margin: 0 0 12px; padding: 12px 16px; border-left: 4px solid #c0392b; background: #fdecea; border-radius: 4px; color: #2c3e50;';
+                notice.textContent = 'This registration has been cancelled.';
+                buttons.before(notice);
+                buttons.style.display = 'none';
+            });
+        };
+
         const topSubmitButton = document.getElementById('topSubmit');
         const topFinish = document.getElementById('topFinish');
         const topDirtyIndicator = document.getElementById('topDirty');
@@ -377,7 +394,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Started already, here or on another device. A state that could not
         // be read leaves the sheet not started: pressing Start asks again.
-        if (!started) {
+        if (state === 'Cancelled') {
+            closeCancelled();
+        } else if (!started) {
             if (stateKnown && state !== 'Not Started') {
                 openForTyping();
             } else {
@@ -706,7 +725,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Save current values to localStorage when the page is about to unload
         window.addEventListener('beforeunload', (event) => {
-            if (isDirty) {
+            // Nothing on a cancelled sheet can be saved, so nothing is lost.
+            if (isDirty && state !== 'Cancelled') {
                 const formData = {};
                 Object.values(textareas).forEach(group => {
                     group.textareas.forEach(({ visible }) => {
