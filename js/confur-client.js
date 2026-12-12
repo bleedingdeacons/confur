@@ -206,10 +206,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // While the registration is Not Started the page opens not started,
         // so a group can share the sheet before anyone writes on it: every
-        // answer box stays disabled, and the save buttons with them, until
+        // answer box is hidden, and the save buttons are disabled, until
         // Start is pressed. Pressing it saves the registration as a Draft, so
         // once started it opens started on every visit and device. The boxes
-        // are held disabled while the state loads.
+        // are held hidden while the state loads.
         //
         // [control] carries a Start button, hidden until the state says Not
         // Started; a [start_answers] button may add another anywhere on the
@@ -220,32 +220,22 @@ document.addEventListener('DOMContentLoaded', () => {
         let started = startButtons.length === 0;
         const answerBoxes = () => Array.from(form.querySelectorAll('textarea[id^="c"]'));
 
-        // A disabled box is folded down to a single line and greyed out, so
-        // a sheet not yet started is short to scroll through and plainly not
-        // for typing in; it opens to its usual size and look (the theme's)
-        // when the sheet is started.
-        const lockedStyle = {
-            height: '2.6em',
-            minHeight: '0',
-            resize: 'none',
-            overflow: 'hidden',
-            backgroundColor: '#e9ecef',
-            color: '#6c757d',
-            cursor: 'not-allowed',
+        // A box not yet open for answers is hidden, with its "Answer n.m"
+        // label, rather than disabled: the questions and the notes under them
+        // stay to read, and the boxes come back at their usual size and look
+        // (the theme's) when the sheet is started.
+        const answerParts = (box) => [box, ...form.querySelectorAll(`label[for="${box.id}"]`)];
+        const hideBox = (box) => {
+            answerParts(box).forEach(part => { part.style.display = 'none'; });
         };
-        const lockBox = (box) => {
-            box.disabled = true;
-            Object.assign(box.style, lockedStyle);
-        };
-        const unlockBox = (box) => {
-            box.disabled = false;
-            Object.keys(lockedStyle).forEach(property => { box.style[property] = ''; });
+        const showBox = (box) => {
+            answerParts(box).forEach(part => { part.style.display = ''; });
         };
 
         // Notes: a box under each answer for whoever is at this browser to
         // jot down thoughts on the question. They live in this browser's
         // localStorage only. The boxes have no name, so a save never sends
-        // them, and they stay open while the answers are locked: reading
+        // them, and they stay open while the answers are hidden: reading
         // the sheet and making notes before Start is the point of sharing
         // it Not Started.
         const notesStorageName = `${localStorageName}:notes`;
@@ -281,7 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         if (!started) {
-            answerBoxes().forEach(lockBox);
+            answerBoxes().forEach(hideBox);
         }
 
         const showStartButtons = () => {
@@ -299,7 +289,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     button.disabled = true;
                 }
             });
-            answerBoxes().forEach(unlockBox);
+            answerBoxes().forEach(showBox);
         };
 
         const topSubmitButton = document.getElementById('topSubmit');

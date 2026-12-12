@@ -257,7 +257,7 @@ class AnswerShortcode
      * Status, last saved, and the Save Draft / Save Complete buttons. It
      * carries a Start button too, hidden: the answer script shows it only
      * while the registration is Not Started, and the answer boxes stay
-     * disabled until it is pressed. So every answer page can be started,
+     * hidden until it is pressed. So every answer page can be started,
      * whether or not its layout has a [start_answers] button.
      *
      * @param array<string, mixed> $atts Shortcode attributes
@@ -290,8 +290,8 @@ class AnswerShortcode
     /**
      * [start_answers] — the button that opens the answer sheet for typing.
      *
-     * While the registration is Not Started the answer script keeps every
-     * answer box and save button disabled until Start is pressed, so the
+     * While the registration is Not Started the answer script hides every
+     * answer box and disables the save buttons until Start is pressed, so the
      * sheet can be shared with a group before anyone writes on it. [control]
      * has a Start button of its own; this one puts another wherever the
      * layout wants it, and stays (disabled) once the sheet is started.
