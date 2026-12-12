@@ -13,14 +13,15 @@ use Confur\Storage\AnswerStore;
  */
 class AnswerShortcode
 {
-    public const PROGRESS_STYLE_HANDLE = 'confur-progress';
+    public const COLUMNS_STYLE_HANDLE = 'confur-columns';
 
     /**
-     * Six equal columns, or fewer when a sixth of the width is too narrow for
-     * a column's text (8em holds "All Committees"); the rest flow onto the
-     * next row. In :where(), so any theme or Divi rule overrides it.
+     * The layout of the progress table and of the control's buttons: six equal
+     * columns, or fewer when a sixth of the width is too narrow for a column's
+     * text (8em holds "All Committees"); the rest flow onto the next row. In
+     * :where(), so any theme or Divi rule overrides it.
      */
-    public const PROGRESS_CSS = ':where(.confur-progress){display:grid;'
+    public const COLUMNS_CSS = ':where(.confur-progress,.confur-buttons){display:grid;'
         . 'grid-template-columns:repeat(auto-fill,minmax(max(8em,(100% - 5em)/6),1fr));gap:.75em 1em}';
 
     private AnswerRepository $answerRepository;
@@ -238,18 +239,18 @@ class AnswerShortcode
     }
 
     /**
-     * Register the progress table's built-in style. It is only printed on a
-     * page that renders [progress_table], which enqueues it.
+     * Register the built-in column layout. It is only printed on a page that
+     * renders [progress_table] or [control], which enqueue it.
      */
     public static function registerStyle(): void
     {
-        wp_register_style(self::PROGRESS_STYLE_HANDLE, false, [], CONFUR_VERSION);
-        wp_add_inline_style(self::PROGRESS_STYLE_HANDLE, self::PROGRESS_CSS);
+        wp_register_style(self::COLUMNS_STYLE_HANDLE, false, [], CONFUR_VERSION);
+        wp_add_inline_style(self::COLUMNS_STYLE_HANDLE, self::COLUMNS_CSS);
     }
 
     /**
      * Generate progress table: one column per committee, six to a row, and
-     * fewer where the page is too narrow for six (see PROGRESS_CSS).
+     * fewer where the page is too narrow for six (see COLUMNS_CSS).
      *
      * @return string Rendered HTML
      */
@@ -257,7 +258,7 @@ class AnswerShortcode
     {
         $questions = QuestionSet::current();
 
-        wp_enqueue_style(self::PROGRESS_STYLE_HANDLE);
+        wp_enqueue_style(self::COLUMNS_STYLE_HANDLE);
 
         $html = '<div id="progress" class="confur-progress">';
 
@@ -278,11 +279,12 @@ class AnswerShortcode
     /**
      * Generate control
      *
-     * The Save Draft / Save Complete buttons, with status and last saved
-     * under them. It carries a Start button too, hidden: the answer script
-     * shows it only while the registration is Not Started, and the answer
-     * boxes stay hidden until it is pressed. So every answer page can be started,
-     * whether or not its layout has a [start_answers] button.
+     * The Save Draft / Save Complete buttons, side by side in the progress
+     * table's columns, with status and last saved under them. It carries a
+     * Start button too, hidden: the answer script shows it only while the
+     * registration is Not Started, and the answer boxes stay hidden until it is
+     * pressed. So every answer page can be started, whether or not its layout
+     * has a [start_answers] button.
      *
      * @param array<string, mixed> $atts Shortcode attributes
      * @return string Rendered HTML
@@ -291,7 +293,11 @@ class AnswerShortcode
     {
         $position = esc_attr($atts['position']);
 
-        $html = '<div id="buttons">';
+        wp_enqueue_style(self::COLUMNS_STYLE_HANDLE);
+
+        // A class, not the id "buttons" it had: a page can have two controls,
+        // and the answer layout's own CSS stacked the buttons by that id.
+        $html = '<div class="confur-buttons">';
         $html .= sprintf(
             '<button type="button" class="submit start-answers" id="%sStart" data-confur-start="control" style="display: none;">Start</button>',
             $position
