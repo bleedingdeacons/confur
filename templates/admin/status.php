@@ -27,31 +27,31 @@
     <div class="confur-answers-header">
         <div class="confur-answers-stats">
             <div class="stat-box">
-                <div class="number"><?php echo esc_html($stats['total']); ?></div>
+                <div class="number" data-stat="total"><?php echo esc_html($stats['total']); ?></div>
                 <div class="label">Total Groups</div>
             </div>
             <div class="stat-box">
-                <div class="number"><?php echo esc_html($stats['registered']); ?></div>
+                <div class="number" data-stat="registered"><?php echo esc_html($stats['registered']); ?></div>
                 <div class="label">Registered</div>
             </div>
             <div class="stat-box">
-                <div class="number"><?php echo esc_html($stats['unregistered']); ?></div>
+                <div class="number" data-stat="unregistered"><?php echo esc_html($stats['unregistered']); ?></div>
                 <div class="label">Unregistered</div>
             </div>
             <div class="stat-box">
-                <div class="number"><?php echo esc_html($stats['completed']); ?></div>
+                <div class="number" data-stat="completed"><?php echo esc_html($stats['completed']); ?></div>
                 <div class="label">Completed</div>
             </div>
             <div class="stat-box">
-                <div class="number"><?php echo esc_html($stats['draft']); ?></div>
+                <div class="number" data-stat="draft"><?php echo esc_html($stats['draft']); ?></div>
                 <div class="label">Draft</div>
             </div>
             <div class="stat-box">
-                <div class="number"><?php echo esc_html($stats['not_started']); ?></div>
+                <div class="number" data-stat="not_started"><?php echo esc_html($stats['not_started']); ?></div>
                 <div class="label">Not Started</div>
             </div>
             <div class="stat-box">
-                <div class="number"><?php echo esc_html($stats['cancelled']); ?></div>
+                <div class="number" data-stat="cancelled"><?php echo esc_html($stats['cancelled']); ?></div>
                 <div class="label">Cancelled</div>
             </div>
         </div>
@@ -132,7 +132,7 @@
                     </td>
                     <td><?php echo esc_html($row['day']); ?></td>
                     <td><?php echo esc_html($row['time']); ?></td>
-                    <td><?php echo esc_html($row['last_saved']); ?></td>
+                    <td class="last-saved"><?php echo esc_html($row['last_saved']); ?></td>
                     <td class="actions-cell">
                         <?php if ($row['is_registered'] && !empty($row['answer_id'])) : ?>
                             <?php if ($isDuplicate) : ?>

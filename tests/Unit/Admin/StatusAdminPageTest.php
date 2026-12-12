@@ -389,6 +389,24 @@ describe('cancelling a duplicate', function () {
         }
     });
 
+    it('sends back the totals as they stand after the cancellation', function () {
+        ($this->seedGroup)(500, 'Monday Group');
+        ($this->seedRegistration)(1, 500, Constants::STATUS_DRAFT);
+        ($this->seedRegistration)(2, 500, Constants::STATUS_DRAFT);
+        $this->makePost(2, 'An answer', 'publish', Constants::ANSWER_CUSTOM_TYPE);
+        $_POST = ['nonce' => 'nonce-confur_cancel_duplicate', 'answer_id' => '2'];
+
+        try {
+            $this->page->handleCancelDuplicate();
+            $this->fail('expected a JSON response to be sent');
+        } catch (JsonResponseException $e) {
+            expect($e->data['stats'])->toBe([
+                'total' => 1, 'registered' => 1, 'unregistered' => 0, 'completed' => 0,
+                'draft' => 1, 'not_started' => 0, 'cancelled' => 1,
+            ]);
+        }
+    });
+
     it('reports back a cancellation that fails to write', function () {
         $this->makePost(700, 'An answer', 'publish', Constants::ANSWER_CUSTOM_TYPE);
         Functions\when('update_field')->justReturn(false);
@@ -580,7 +598,8 @@ describe('joining meetings against registrations', function () {
         $rows = statusMeetingsData($this->page);
 
         expect($rows[0]['status_class'])->toBe('cancelled')
-            ->and($rows[0]['row_class'])->toBe('cancelled-row');
+            ->and($rows[0]['row_class'])->toBe('cancelled-row')
+            ->and($rows[0]['last_saved'])->toBe('N/A');
     });
 
     it('reads a registration that has never been saved as not started', function () {
@@ -922,7 +941,7 @@ describe('the screen', function () {
 
         $html = captureOutput(fn () => $this->page->renderAdminPage());
 
-        expect($html)->toMatch('/<div class="number">1<\/div>\s*<div class="label">Cancelled<\/div>/');
+        expect($html)->toMatch('/<div class="number" data-stat="cancelled">1<\/div>\s*<div class="label">Cancelled<\/div>/');
     });
 });
 

@@ -185,7 +185,13 @@ class StatusAdminPage
         $result = update_field(Constants::STATUS_FIELD, Constants::STATUS_CANCELLED, $answerId);
 
         if ($result) {
-            wp_send_json_success(['message' => 'Registration cancelled successfully']);
+            // The totals as they now stand, for the script to show.
+            $rows = $this->getAllGroupsData(AnswerRepository::registeredRows($this->store->all()));
+
+            wp_send_json_success([
+                'message' => 'Registration cancelled successfully',
+                'stats' => $this->calculateStats($rows),
+            ]);
         } else {
             wp_send_json_error(['message' => 'Failed to cancel registration']);
         }
@@ -431,6 +437,13 @@ class StatusAdminPage
                 $status = !empty($item['status']) ? (string) $item['status'] : 'Not Started';
                 $statusInfo = $this->getStatusInfo($status);
 
+                // When a cancelled registration was last saved no longer matters.
+                $lastSaved = match (true) {
+                    $statusInfo['class'] === 'cancelled' => 'N/A',
+                    $updated !== '' => $updated,
+                    default => 'Not Started',
+                };
+
                 $emailHtml = !empty($item['email'])
                     ? HtmlHelper::createLink(
                         HtmlHelper::createEmailToAddress($item['email'], 'Questions for Conference'),
@@ -453,7 +466,7 @@ class StatusAdminPage
                     'contact2_html' => $contact2Html,
                     'day' => $day,
                     'time' => $time,
-                    'last_saved' => $updated !== '' ? $updated : 'Not Started',
+                    'last_saved' => $lastSaved,
                     'row_class' => $statusInfo['class'] === 'cancelled' ? 'cancelled-row' : 'registered-row',
                 ];
             }
