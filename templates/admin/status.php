@@ -89,7 +89,7 @@
                 <tr class="<?php echo esc_attr($rowClass); ?>">
                     <td class="answer-name">
                         <?php if ($row['is_registered']) : ?>
-                            <a href="<?php echo esc_url($row['edit_url']); ?>">
+                            <a href="<?php echo esc_url($row['answer_url']); ?>" target="_blank">
                                 <?php echo esc_html($row['name']); ?>
                             </a>
                             <?php if ($isDuplicate) : ?>

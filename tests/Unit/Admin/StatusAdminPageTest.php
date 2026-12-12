@@ -892,6 +892,16 @@ describe('the screen', function () {
         );
     });
 
+    it("links a registered group's name to its public answer page", function () {
+        ($this->seedGroup)(500, 'Monday Group');
+        ($this->seedRegistration)(1, 500);
+        Functions\when('get_permalink')->alias(static fn (int $id): string => "https://example.test/answer/{$id}/");
+
+        $html = captureOutput(fn () => $this->page->renderAdminPage());
+
+        expect($html)->toMatch('~<a href="https://example\.test/answer/1/" target="_blank">\s*Monday Group\s*</a>~');
+    });
+
     it('warns about duplicates and offers a cancel button', function () {
         ($this->seedGroup)(500, 'Monday Group');
         ($this->seedRegistration)(1, 500);
