@@ -118,6 +118,7 @@ beforeEach(function () {
                 url: 'https://example.test/meetings/' . ($id + 10000),
                 day: (int) $day,
                 time: $time,
+                state: 'publish',
             )],
             contacts: $contacts,
             link: 'https://example.test/groups/' . $id,
@@ -932,8 +933,8 @@ describe('groups from Unity', function () {
             id: 600,
             title: 'Two Meeting Group',
             meetings: [
-                new MeetingStub(id: 1, day: 1, time: '19:00'),
-                new MeetingStub(id: 2, day: 4, time: '20:30'),
+                new MeetingStub(id: 1, day: 1, time: '19:00', state: 'publish'),
+                new MeetingStub(id: 2, day: 4, time: '20:30', state: 'publish'),
             ],
         );
 
@@ -949,8 +950,8 @@ describe('groups from Unity', function () {
             id: 602,
             title: 'Two Meeting Group',
             meetings: [
-                new MeetingStub(id: 1, url: 'https://example.test/meetings/monday', day: 1, time: '19:00'),
-                new MeetingStub(id: 2, url: 'https://example.test/meetings/thursday', day: 4, time: '20:30'),
+                new MeetingStub(id: 1, url: 'https://example.test/meetings/monday', day: 1, time: '19:00', state: 'publish'),
+                new MeetingStub(id: 2, url: 'https://example.test/meetings/thursday', day: 4, time: '20:30', state: 'publish'),
             ],
             link: 'https://example.test/groups/602',
         );
@@ -969,16 +970,21 @@ describe('groups from Unity', function () {
             id: 603,
             title: 'Patchy Group',
             meetings: [
-                new MeetingStub(id: 1, day: 1, time: '19:00'),
-                new MeetingStub(id: 2, url: 'https://example.test/meetings/second', day: 4, time: '20:30'),
+                new MeetingStub(id: 1, day: 1, time: '19:00', state: 'publish'),
+                new MeetingStub(id: 2, url: 'https://example.test/meetings/second', day: 4, time: '20:30', state: 'publish'),
             ],
         );
 
         expect(statusMeetingsData($this->page)[0]['meeting_url'])->toBe('https://example.test/meetings/second');
     });
 
-    it('shows the name of a group with no meetings without a link', function () {
-        $this->groups[] = new GroupStub(id: 604, title: 'Linkless Group', link: 'https://example.test/groups/604');
+    it('shows the name of a group whose meetings have no URL without a link', function () {
+        $this->groups[] = new GroupStub(
+            id: 604,
+            title: 'Linkless Group',
+            meetings: [new MeetingStub(id: 1, day: 1, time: '19:00', state: 'publish')],
+            link: 'https://example.test/groups/604',
+        );
 
         expect(statusMeetingsData($this->page)[0]['meeting_url'])->toBe('');
 
@@ -989,13 +995,46 @@ describe('groups from Unity', function () {
             ->and($html)->not->toMatch('/<a [^>]*>\s*Linkless Group\s*<\/a>/');
     });
 
-    it('shows a dash for a group with no meetings', function () {
+    it('hides groups with no active meetings, and leaves them out of the totals', function () {
+        ($this->seedGroup)(500, 'Busy Group');
         $this->groups[] = new GroupStub(id: 601, title: 'Quiet Group');
+        $this->groups[] = new GroupStub(
+            id: 602,
+            title: 'Draft Group',
+            meetings: [new MeetingStub(id: 1, day: 1, time: '19:00', state: 'draft')],
+        );
 
-        $row = statusMeetingsData($this->page)[0];
+        $rows = statusMeetingsData($this->page);
 
-        expect($row['day'])->toBe('-')
-            ->and($row['time'])->toBe('-');
+        expect(array_column($rows, 'name'))->toBe(['Busy Group'])
+            ->and(statusStats($this->page, $rows)['total'])->toBe(1);
+    });
+
+    // The warning tells the reader to use the Cancel buttons, so it must not
+    // name a registration that has no row to carry one.
+    it('hides a registered group with no active meetings, and its duplicate warning', function () {
+        $this->groups[] = new GroupStub(id: 601, title: 'Quiet Group');
+        $this->makePost(601, 'Quiet Group', 'publish', 'tsml_group');
+        ($this->seedRegistration)(1, 601);
+        ($this->seedRegistration)(2, 601);
+
+        $html = captureOutput(fn () => $this->page->renderAdminPage());
+
+        expect($html)->not->toContain('Quiet Group')
+            ->and($html)->not->toContain('Duplicate registrations detected!');
+    });
+
+    it('still shows a pair when only its second group has an active meeting', function () {
+        $this->groups[] = new GroupStub(id: 601, title: 'Quiet Group');
+        $this->makePost(601, 'Quiet Group', 'publish', 'tsml_group');
+        ($this->seedGroup)(602, 'Busy Group');
+        ($this->seedRegistration)(1, 601, Constants::STATUS_COMPLETED, 'group@example.org', 602);
+
+        $rows = statusMeetingsData($this->page);
+
+        expect($rows)->toHaveCount(1)
+            ->and($rows[0]['answer_id'])->toBe(1)
+            ->and($rows[0]['id'])->toBe(602);
     });
 
     it('says what is missing when Unity has no group repository', function () {

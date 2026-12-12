@@ -296,7 +296,14 @@ class StatusAdminPage
 
         $rows = $this->getAllGroupsData(AnswerRepository::registeredRows($answers));
         $stats = $this->calculateStats($rows);
-        $duplicates = $this->duplicateGroups($answers);
+
+        // Only warn about registrations the table lists: the warning points at
+        // their Cancel buttons, and a group with no active meetings has no row.
+        $listedAnswerIds = array_column($rows, 'answer_id');
+        $duplicates = array_values(array_filter(
+            $this->duplicateGroups($answers),
+            static fn (array $set): bool => array_intersect($set['answerIds'], $listedAnswerIds) !== []
+        ));
 
         // Filter out cancelled items if screen option is disabled
         if (!$this->shouldShowCancellations()) {
@@ -339,8 +346,9 @@ class StatusAdminPage
     }
 
     /**
-     * One row per Unity group, or one per registration for a group that has
-     * registered (a pair appears once, under its first group).
+     * One row per Unity group with an active meeting, or one per registration
+     * for a group that has registered (a pair appears once, under its first
+     * group shown).
      *
      * @param array<int, array<string, mixed>> $registered AnswerRepository::registeredRows()
      * @return array<int, array<string, mixed>> Rows for the template
@@ -364,6 +372,12 @@ class StatusAdminPage
         $displayedAnswerIds = [];
 
         foreach ($this->groups()->findAll() as $group) {
+            // A group with nothing running is not shown, registered or not. A
+            // pair still shows if its other group has an active meeting.
+            if (!$group->hasActiveMeetings()) {
+                continue;
+            }
+
             $groupId = $group->getId();
             $contacts = $group->getContacts();
 
@@ -383,8 +397,8 @@ class StatusAdminPage
                     $meetingUrl = $meeting->getUrl();
                 }
             }
-            $day = $days === [] ? '-' : implode(', ', $days);
-            $time = $times === [] ? '-' : implode(', ', $times);
+            $day = implode(', ', $days);
+            $time = implode(', ', $times);
 
             if (!isset($registeredLookup[$groupId])) {
                 $rows[] = [
