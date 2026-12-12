@@ -95,13 +95,6 @@ it('counts a future date in days in generateDaysRemaining', function () {
     expect($out)->toContain('Deadline:', 'remaining');
 });
 
-// The answer script hides it by this class on a cancelled registration.
-it('wraps the deadline so the answer script can hide it', function (string $endDate) {
-    expect($this->sc->generateDaysRemaining(['end_date' => $endDate]))
-        ->toStartWith('<span class="confur-days-remaining">')
-        ->toEndWith('</span>');
-})->with(['passed' => '2000-01-01', 'to come' => '2999-01-01']);
-
 it('applies an extension in generateDaysRemaining', function () {
     $future = (new \DateTime('now', new \DateTimeZone('UTC')))->modify('+2 days')->format('Y-m-d');
     $out = $this->sc->generateDaysRemaining(['end_date' => $future, 'extend_by' => 3]);

@@ -91,3 +91,15 @@ it('skips general shortcodes that are already registered', function () {
     expect(WpState::$shortcodes['open_new_link'])->toBe($incumbent)
         ->and($this->registeredShortcodes())->toContain('step');
 });
+
+// Amber's [days_remaining] is the one that runs where both plugins are
+// active, so the wrapper goes on the output, whoever printed it.
+it('wraps the deadline so the answer script can hide it, whichever plugin printed it', function () {
+    (new ShortcodeService())->registerShortcodes();
+
+    $this->assertFilterAdded('do_shortcode_tag', [ShortcodeService::class, 'wrapDaysRemaining']);
+
+    expect(ShortcodeService::wrapDaysRemaining('The date has already passed.', 'days_remaining'))
+        ->toBe('<span class="confur-days-remaining">The date has already passed.</span>')
+        ->and(ShortcodeService::wrapDaysRemaining('<h2>Group</h2>', 'header'))->toBe('<h2>Group</h2>');
+});
