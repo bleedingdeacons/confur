@@ -75,6 +75,7 @@ class ShortcodeService
     {
         // The style [step], [tradition] and [concept] enqueue when they render.
         ProgrammeText::registerStyle();
+        AnswerShortcode::registerStyle();
 
         foreach ($this->handlers() as $tag => $handler) {
             if (in_array($tag, self::SHARED_TAGS, true) && shortcode_exists($tag)) {

@@ -63,9 +63,9 @@ Some cycles ask questions of every committee together. They are kept under a com
 [question number="1" committee="1"]          Render a question with formatting
 [committee number="1" name="Finance"]…[/committee]   Wrap a committee section
 [start_committee number="1"] … [end_committee]      Open / close a committee section
-[header]                                     "Answers from" the registered group(s)
+[header]                                     The registered group(s), as a heading
 [allocated_committee]                        The committee this group was allocated
-[progress_table]                             Per-committee progress table
+[progress_table]                             Per-committee progress, six columns to a row
 [control position="top"]                     Save controls (Start / Draft / Complete)
 [status position="top"]                      Unsaved-changes notice
 [start_answers label="Start"]                An extra Start button, wherever the layout wants it
@@ -77,7 +77,9 @@ Start first asks **"Are you the nominated person adding your group's responses?"
 
 Under each answer box `[answer]` puts a **Notes** box, for whoever is at the browser to jot down thoughts on the question. Notes are kept in that browser's localStorage and nowhere else: they are never saved to the server, are not shared with the rest of the group, and do not follow anyone to another device or browser. They stay open while the answers are hidden, so people can read the sheet and make notes before Start is pressed.
 
-A new registration's answer post is titled with the group's name alone (before 3.18 it was "Answers from <group>"); the answer page's `[header]` still says "Answers from".
+A new registration's answer post is titled with the group's name alone (before 3.18 it was "Answers from <group>"), and so is the answer page's `[header]`.
+
+`[progress_table]` lays the committees out in six equal columns, each with its status under its name. Where the page is too narrow for six it uses fewer, and the rest flow onto the next row. It fills whatever column it is placed in, so it needs a full-width row to show six. The style is `.confur-progress`, with no specificity, so any theme or Divi rule overrides it.
 
 `[configure_form]` is retired and renders nothing; it is still registered so older answer pages that contain it do not show the raw shortcode.
 
