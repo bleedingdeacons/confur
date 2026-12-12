@@ -134,9 +134,6 @@ if (!class_exists(__NAMESPACE__ . '\\GeneralShortcodes')) {
         /**
          * Generate days remaining
          *
-         * In a span the answer script can hide: a cancelled registration has
-         * no deadline to meet.
-         *
          * @param array<string, mixed> $atts Shortcode attributes
          * @return string Rendered HTML
          */
@@ -170,14 +167,13 @@ if (!class_exists(__NAMESPACE__ . '\\GeneralShortcodes')) {
                 $diffSeconds = $endDateObj->getTimestamp() - $currentTime->getTimestamp();
 
                 if ($diffSeconds < 0) {
-                    return '<span class="confur-days-remaining">The date has already passed.</span>';
+                    return 'The date has already passed.';
                 }
 
                 $timeRemainingText = $this->formatTimeRemaining($diffSeconds);
                 $extensionText = $this->formatExtensionText($extendBy);
 
-                return '<span class="confur-days-remaining">'
-                    . "<strong>Deadline:</strong> $formattedDate$extensionText - $timeRemainingText</span>";
+                return "<strong>Deadline:</strong> $formattedDate$extensionText - $timeRemainingText";
             } catch (Throwable $e) {
                 return sprintf(
                     '[generateDaysRemaining error: %s | end_date="%s", extend_by="%s"]',

@@ -84,6 +84,23 @@ class ShortcodeService
 
             add_shortcode($tag, $handler);
         }
+
+        add_filter('do_shortcode_tag', [self::class, 'wrapDaysRemaining'], 10, 2);
+    }
+
+    /**
+     * Put [days_remaining] in a span the answer script can hide: a cancelled
+     * registration has no deadline to meet. Done to the output, not in the
+     * shortcode, because Amber's copy is the one that runs where both
+     * plugins are active.
+     *
+     * @param mixed $output What the shortcode returned.
+     */
+    public static function wrapDaysRemaining(mixed $output, string $tag): mixed
+    {
+        return $tag === 'days_remaining' && is_string($output)
+            ? '<span class="confur-days-remaining">' . $output . '</span>'
+            : $output;
     }
 
     /**
