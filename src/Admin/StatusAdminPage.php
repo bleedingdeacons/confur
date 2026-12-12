@@ -412,7 +412,7 @@ class StatusAdminPage
                     'answer_id' => null,
                     'name' => $group->getTitle(),
                     'is_registered' => false,
-                    'edit_url' => '',
+                    'answer_url' => '',
                     'meeting_url' => $meetingUrl,
                     'status_label' => 'Unregistered',
                     'status_class' => 'unregistered',
@@ -457,7 +457,8 @@ class StatusAdminPage
                     'answer_id' => $item['answersId'],
                     'name' => RegisterGroup::groupName((int) $item['groupId'], $item['fellowGroupId'] ?? null),
                     'is_registered' => true,
-                    'edit_url' => get_edit_post_link($item['answersId']),
+                    // The page the group itself uses, not the edit screen.
+                    'answer_url' => get_permalink($item['answersId']) ?: '',
                     'meeting_url' => $meetingUrl,
                     'status_label' => $statusInfo['label'],
                     'status_class' => $statusInfo['class'],

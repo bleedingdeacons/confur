@@ -46,7 +46,7 @@ Under the **Questions for Conference** sidebar menu:
 
 | Screen | What it shows |
 |---|---|
-| **Status** | Submission progress per group/committee — who's filed, who hasn't. |
+| **Status** | Submission progress per group/committee — who's filed, who hasn't. A registered group's name opens its public answer page. |
 | **Results** | The latest answers grouped for collation. |
 | **Questions** | Administrators set the committees, how many questions each has, and optionally which committee number holds the questions every committee answers together ("All Committees"). "Complete" requires an answer to every question here. Answer pages are built from shortcodes and must be edited to match. |
 
