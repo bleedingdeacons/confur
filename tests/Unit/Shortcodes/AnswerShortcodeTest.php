@@ -278,7 +278,9 @@ it('generates a control with a position', function () {
         'Save Draft',
         'Save Complete',
         'disabled',
-    );
+    )
+        ->and(strpos($result, 'id="bottomSaveState"'))->toBeGreaterThan(strpos($result, 'id="bottomFinish"'))
+        ->and(strpos($result, 'id="bottomSaveTime"'))->toBeGreaterThan(strpos($result, 'id="bottomSaveState"'));
 });
 
 it('puts a hidden Start button in the control for the answer script to show', function () {
