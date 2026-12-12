@@ -87,7 +87,7 @@ class AnswerShortcode
         $notes = sprintf(
             '<label class="answer-note" for="n_%1$s" style="display: block; margin: 12px 0 4px; font-size: 16px;">Notes</label>'
             . '<textarea class="answer-note" id="n_%1$s" data-confur-note="%1$s" '
-            . 'style="display: block; width: 100%%; height: 6em; box-sizing: border-box; padding: 4px;" '
+            . 'style="display: block; width: 100%%; height: 12em; box-sizing: border-box; padding: 4px;" '
             . 'placeholder="Your notes on this question. Kept on this device only, never sent or shared."></textarea>',
             esc_attr($name)
         );
@@ -254,10 +254,10 @@ class AnswerShortcode
     /**
      * Generate control
      *
-     * Status, last saved, and the Save Draft / Save Complete buttons. It
-     * carries a Start button too, hidden: the answer script shows it only
-     * while the registration is Not Started, and the answer boxes stay
-     * hidden until it is pressed. So every answer page can be started,
+     * The Save Draft / Save Complete buttons, with status and last saved
+     * under them. It carries a Start button too, hidden: the answer script
+     * shows it only while the registration is Not Started, and the answer
+     * boxes stay hidden until it is pressed. So every answer page can be started,
      * whether or not its layout has a [start_answers] button.
      *
      * @param array<string, mixed> $atts Shortcode attributes
@@ -267,9 +267,7 @@ class AnswerShortcode
     {
         $position = esc_attr($atts['position']);
 
-        $html = sprintf('<div><strong>Status: </strong><span id="%sSaveState"></span></div>', $position);
-        $html .= sprintf('<div><strong>Last Saved: </strong><span id="%sSaveTime"></span></div>', $position);
-        $html .= '<div id="buttons">';
+        $html = '<div id="buttons">';
         $html .= sprintf(
             '<button type="button" class="submit start-answers" id="%sStart" data-confur-start="control" style="display: none;">Start</button>',
             $position
@@ -283,6 +281,8 @@ class AnswerShortcode
             $position
         );
         $html .= '</div>';
+        $html .= sprintf('<div><strong>Status: </strong><span id="%sSaveState"></span></div>', $position);
+        $html .= sprintf('<div><strong>Last Saved: </strong><span id="%sSaveTime"></span></div>', $position);
 
         return $html;
     }

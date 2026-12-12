@@ -88,7 +88,7 @@ it('puts a Notes box under the answer that is never saved to the server', functi
     expect($result)->toContain(
         '<label class="answer-note" for="n_c1_a5" style="display: block;',
         '>Notes</label>',
-        'style="display: block; width: 100%; height: 6em;',
+        'style="display: block; width: 100%; height: 12em;',
         '<textarea class="answer-note" id="n_c1_a5" data-confur-note="c1_a5"',
     )
         ->and(strpos($result, 'id="n_c1_a5"'))->toBeGreaterThan(strpos($result, 'id="c1_a5"'))
@@ -278,7 +278,9 @@ it('generates a control with a position', function () {
         'Save Draft',
         'Save Complete',
         'disabled',
-    );
+    )
+        ->and(strpos($result, 'id="bottomSaveState"'))->toBeGreaterThan(strpos($result, 'id="bottomFinish"'))
+        ->and(strpos($result, 'id="bottomSaveTime"'))->toBeGreaterThan(strpos($result, 'id="bottomSaveState"'));
 });
 
 it('puts a hidden Start button in the control for the answer script to show', function () {
