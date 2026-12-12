@@ -15,12 +15,13 @@ use Confur\Storage\AnswerStore;
  * The form plugin has already created the `answer` post with the group(s)
  * and email filled in. From there, in order:
  * - a blocked address is told no, and its post deleted if the setting says so;
+ * - a registration with no group is reported to the registrant;
+ * - the post gets its title and an unguessable slug (the slug is the only
+ *   thing protecting the answer page);
  * - with duplicate detection on, a repeat registration is trashed and the
  *   group is re-sent its existing link;
- * - a registration with no group is reported to the registrant;
- * - otherwise the post gets its title, an unguessable slug (the slug is the
- *   only thing protecting the answer page) and the Draft state, and the group
- *   is sent the link.
+ * - otherwise the post gets the Not Started state, and the group is sent the
+ *   link.
  */
 class RegisterGroup
 {
@@ -44,15 +45,6 @@ class RegisterGroup
             return;
         }
 
-        if ($this->settings->duplicateDetection) {
-            $existing = $this->duplicates->find($registration->groupId, $registration->fellowGroupId, $email, $postId);
-
-            if ($existing !== null) {
-                $this->resendExisting($postId, $existing->postId, $registration->groupId, $registration->fellowGroupId, $email);
-                return;
-            }
-        }
-
         if ($registration->groupId === null) {
             self::logWarning('Registration has no group', ['post_id' => $postId]);
             $this->mailer->sendRegistrationError(
@@ -65,22 +57,22 @@ class RegisterGroup
 
         $groupName = self::groupName($registration->groupId, $registration->fellowGroupId);
 
+        // Before the duplicate check, so that a repeat is in the bin under its
+        // group's name, and is as private as any other if it is restored.
+        self::nameAfterGroup($postId, $groupName);
+
+        if ($this->settings->duplicateDetection) {
+            $existing = $this->duplicates->find($registration->groupId, $registration->fellowGroupId, $email, $postId);
+
+            if ($existing !== null) {
+                $this->resendExisting($postId, $existing->postId, $registration->groupId, $groupName, $email);
+                return;
+            }
+        }
+
         // Not Started until the group presses Start on its answer page, or
         // saves from a page without the button (see SaveAnswers).
         update_field(Constants::STATUS_FIELD, AnswerState::NotStarted->value, $postId);
-
-        // The group's name alone: the answer page's [header] says "Answers
-        // from", and the admin lists read better without it on every row.
-        $postData = ['ID' => $postId, 'post_title' => $groupName];
-        $slug = self::unguessableSlug($groupName);
-
-        // Without a slug, leave post_name out and let WordPress derive one,
-        // rather than blanking it.
-        if ($slug !== null) {
-            $postData['post_name'] = $slug;
-        }
-
-        wp_update_post($postData);
 
         $this->mailer->sendConfirmation(
             $email,
@@ -105,6 +97,23 @@ class RegisterGroup
         return $name;
     }
 
+    /** Replace the form plugin's placeholder title and slug with the group's own. */
+    private static function nameAfterGroup(int $postId, string $groupName): void
+    {
+        // The group's name alone: the answer page's [header] says "Answers
+        // from", and the admin lists read better without it on every row.
+        $postData = ['ID' => $postId, 'post_title' => $groupName];
+        $slug = self::unguessableSlug($groupName);
+
+        // Without a slug, leave post_name out and let WordPress derive one,
+        // rather than blanking it.
+        if ($slug !== null) {
+            $postData['post_name'] = $slug;
+        }
+
+        wp_update_post($postData);
+    }
+
     private function reject(int $postId, string $email): void
     {
         self::logNotice('Registration from a blocked address rejected', ['post_id' => $postId]);
@@ -116,7 +125,7 @@ class RegisterGroup
         $this->mailer->sendRegistrationBlocked($email);
     }
 
-    private function resendExisting(int $postId, int $existingId, ?int $groupId, ?int $fellowGroupId, string $email): void
+    private function resendExisting(int $postId, int $existingId, int $groupId, string $groupName, string $email): void
     {
         self::logInfo('Duplicate registration trashed; existing link resent', ['post_id' => $postId, 'existing_post_id' => $existingId]);
 
@@ -124,9 +133,9 @@ class RegisterGroup
 
         $this->mailer->sendConfirmation(
             $email,
-            $groupId !== null ? self::groupName($groupId, $fellowGroupId) : '',
+            $groupName,
             get_permalink($existingId) ?: '',
-            $groupId !== null ? self::allocatedCommittee($groupId) : '',
+            self::allocatedCommittee($groupId),
             true
         );
     }

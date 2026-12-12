@@ -144,7 +144,7 @@
                                 id="enable_duplicate_detection"
                                 name="enable_duplicate_detection"
                                 value="1"
-                                <?php checked($settings['enable_duplicate_detection'] ?? false); ?>
+                                <?php checked($settings['enable_duplicate_detection'] ?? true); ?>
                         />
                         Enable duplicate registration detection
                     </label>

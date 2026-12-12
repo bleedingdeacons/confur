@@ -540,7 +540,7 @@
             <tr><td><span class="field-name">Support Email</span><span class="req">*</span></td><td>The address problem emails come from. It also gets a blind copy of every email Confur sends.</td></tr>
             <tr><td><span class="field-name">Email Blocked List</span></td><td>Addresses that may not register, one per line. See <a href="#block">Blocking an Address</a>.</td></tr>
             <tr><td><span class="field-name">Delete registration posts from blocked email addresses</span></td><td>Whether a blocked address's attempt is deleted for good, or kept without going ahead. Off to begin with.</td></tr>
-            <tr><td><span class="field-name">Enable duplicate registration detection</span></td><td>Catches a group registering twice. Off to begin with. See <a href="#duplicates">Duplicate Registrations</a>.</td></tr>
+            <tr><td><span class="field-name">Enable duplicate registration detection</span></td><td>Catches a group registering twice. On to begin with. See <a href="#duplicates">Duplicate Registrations</a>.</td></tr>
             <tr><td><span class="field-name">Send Confur's emails through sendmail</span></td><td>How emails leave the server. Leave it on unless your web host says the server has no sendmail. It makes no difference on a site that sends email through SMTP.</td></tr>
             </tbody>
         </table>
@@ -611,6 +611,7 @@
             <li>Click a <strong>registered group's name</strong> to open its answers for editing. An unregistered group has none, so its name is not a link.</li>
             <li>Click an <strong>email address or telephone number</strong> to write or call.</li>
             <li>To hide cancelled registrations, click <strong>Screen Options</strong> at the top right and untick <strong>Show Cancellations</strong>. Confur remembers your choice. The totals still count them.</li>
+            <li>An answer that is <strong>Private</strong> or in the <strong>Bin</strong> is ignored. It is not on this screen or in the Results, it is never treated as a duplicate, and its group shows as Unregistered unless it has another registration.</li>
         </ul>
         <p>See <a href="#badges">Status Badges</a> for what each status means.</p>
     </section>
@@ -636,7 +637,7 @@
             <li>Click <strong>Cancel</strong> beside the one that is <em>not</em> in use, and confirm.</li>
             <li>Click <strong>Resend Email</strong> beside the one you kept, so the group has the right link.</li>
         </ol>
-        <div class="callout success"><span class="callout-icon">✓</span><div><strong>Stop them happening.</strong> Switch on <strong>Enable duplicate registration detection</strong> in <a href="#settings">Settings</a>. A repeat registration then goes to the bin, and the group is sent its existing link again.</div></div>
+        <div class="callout success"><span class="callout-icon">✓</span><div><strong>Stop them happening.</strong> Keep <strong>Enable duplicate registration detection</strong> switched on in <a href="#settings">Settings</a>. A repeat registration then goes to the bin, and the group is sent its existing link again.</div></div>
         <div class="callout info"><span class="callout-icon">💡</span><div>The same group registered with <em>different</em> email addresses is not treated as a duplicate. Both appear on the Status screen, so look out for a group listed twice.</div></div>
     </section>
 

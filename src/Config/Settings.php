@@ -19,7 +19,7 @@ final readonly class Settings
         public string $registrationReplyEmail,
         public string $supportEmail,
         public bool $deleteBlockedPosts = false,
-        public bool $duplicateDetection = false,
+        public bool $duplicateDetection = true,
         public array $blocklist = [],
         public bool $sendViaSendmail = true,
     ) {

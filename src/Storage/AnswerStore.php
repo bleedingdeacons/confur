@@ -17,8 +17,12 @@ use Confur\Domain\QuestionSet;
  */
 class AnswerStore
 {
-    /** Every status a live registration can have — i.e. not the trash. */
-    private const LIVE_STATUSES = ['publish', 'draft', 'pending', 'private'];
+    /**
+     * Every status a live registration can have. Not the trash, and not
+     * private: making an answer private sets it aside, so it is left out of
+     * the Status screen, the Results and duplicate detection.
+     */
+    private const LIVE_STATUSES = ['publish', 'draft', 'pending'];
 
     /**
      * Ids of every live answer post.
@@ -62,9 +66,9 @@ class AnswerStore
         $answers = [];
 
         foreach ($this->ids($excluding) as $postId) {
-            // The query excludes the trash, but a post can be trashed between
-            // the query and this read.
-            if (get_post_status($postId) === 'trash') {
+            // The query excludes these, but a post can be trashed or made
+            // private between the query and this read.
+            if (in_array(get_post_status($postId), ['trash', 'private'], true)) {
                 continue;
             }
 

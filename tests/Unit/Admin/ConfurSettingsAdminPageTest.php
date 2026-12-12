@@ -8,6 +8,7 @@ use BleedingDeacons\WpMocks\Exceptions\WpDieException;
 use BleedingDeacons\WpMocks\WpState;
 use Brain\Monkey\Functions;
 use Confur\Admin\ConfurSettingsAdminPage;
+use Confur\Config\Settings;
 use ReflectionMethod;
 
 /*
@@ -217,6 +218,7 @@ describe('saving settings', function () {
 
         expect($redirect)->toContain('updated=1')
             ->and(WpState::$options[SETTINGS_OPTION]['support'])->toBe('support@aa-bristol.org')
+            ->and(WpState::$options[SETTINGS_OPTION]['enable_duplicate_detection'])->toBeTrue()
             ->and(WpState::$options[SETTINGS_OPTION]['send_via_sendmail'])->toBeTrue();
     });
 
@@ -312,17 +314,27 @@ describe('the screen', function () {
         expect(substr_count($html, 'checked="checked"'))->toBe(3, 'every checkbox should be ticked');
     });
 
-    // The only checkbox that ships ticked, so a site whose settings predate it
-    // has to show it ticked too, and unticking it has to stick.
-    it('ticks sendmail unless it has been switched off', function (array $saved, int $ticked) {
+    // These ship ticked, so a site whose settings predate one has to show it
+    // ticked too, and unticking it has to stick.
+    it('ticks an option that is on by default unless it has been switched off', function (string $field) {
+        $ticked = function (array $saved) use ($field): bool {
+            WpState::$options[SETTINGS_OPTION] = $saved;
+            $html = captureOutput(fn () => $this->page->renderAdminPage());
+
+            return preg_match('/name="' . $field . '"[^>]*checked="checked"/', $html) === 1;
+        };
+
+        expect($ticked(['support' => 'support@example.org']))->toBeTrue()
+            ->and($ticked([$field => false]))->toBeFalse();
+    })->with(['enable_duplicate_detection', 'send_via_sendmail']);
+
+    it('reads duplicate detection as on unless it has been switched off', function (array $saved, bool $on) {
         WpState::$options[SETTINGS_OPTION] = $saved;
 
-        $html = captureOutput(fn () => $this->page->renderAdminPage());
-
-        expect(substr_count($html, 'checked="checked"'))->toBe($ticked);
+        expect(Settings::fromOptions()->duplicateDetection)->toBe($on);
     })->with([
-        'settings saved before it existed' => [['support' => 'support@example.org'], 1],
-        'switched off'                     => [['send_via_sendmail' => false], 0],
+        'settings saved before it existed' => [['support' => 'support@example.org'], true],
+        'switched off'                     => [['enable_duplicate_detection' => false], false],
     ]);
 
     // The clear button is only worth offering when there is something to

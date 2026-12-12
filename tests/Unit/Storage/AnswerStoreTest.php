@@ -88,6 +88,18 @@ it('lists live registrations, leaving out the excluded one and late-trashed ones
         ->and(WpState::$options['__last_get_posts_args']['post__not_in'])->toBe([2]);
 });
 
+it('leaves out private answers and ones in the bin', function () {
+    ($this->answerPost)(1, []);
+    ($this->answerPost)(2, [], 'private');
+    ($this->answerPost)(3, [], 'trash');
+    ($this->answerPost)(4, [], 'draft');
+    ($this->answerPost)(5, []);
+    // Still returned by the query, but made private by the time it is read.
+    WpState::$postStatuses[5] = 'private';
+
+    expect(array_map(fn ($a) => $a->postId, $this->store->all()))->toBe([1, 4]);
+});
+
 it('returns ids from a single ids-only query', function () {
     ($this->answerPost)(5, []);
     ($this->answerPost)(6, []);
