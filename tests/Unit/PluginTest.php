@@ -33,6 +33,33 @@ it('registers the Confur menu', function () {
     (new Plugin())->registerConfurMenu();
 })->throwsNoExceptions();
 
+// WordPress adds "All Answers" from the post type's ACF settings, for the same
+// screen as List Answers, and an item repeating the parent.
+it('leaves List Answers but not the items that repeat it or the parent', function () {
+    $GLOBALS['submenu'] = [
+        'confur' => [
+            0 => ['Questions for Conference', 'read', 'confur', 'Questions for Conference'],
+            1 => ['List Answers', 'edit_answers', 'edit.php?post_type=answer', 'List Answers'],
+            2 => ['All Answers', 'edit_answers', 'edit.php?post_type=answer', 'All Answers'],
+            3 => ['Status', 'edit_answers', 'confur-answer-submissions', 'Status'],
+        ],
+        'edit.php' => [5 => ['All Posts', 'edit_posts', 'edit.php']],
+    ];
+
+    (new Plugin())->removeDuplicateMenuItems();
+
+    expect(array_column($GLOBALS['submenu']['confur'], 0))->toBe(['List Answers', 'Status'])
+        ->and($GLOBALS['submenu']['edit.php'])->toHaveCount(1);
+
+    unset($GLOBALS['submenu']);
+});
+
+it('copes with no Confur submenu', function () {
+    unset($GLOBALS['submenu']);
+
+    (new Plugin())->removeDuplicateMenuItems();
+})->throwsNoExceptions();
+
 it('toggles the answer post type flags', function () {
     $GLOBALS['wp_post_types']['answer'] = (object) [
         'publicly_queryable' => false,

@@ -252,6 +252,9 @@ class PluginBuilder
         // Keep README.md's version badge in step with the plugin header
         $this->syncReadmeMarkdownVersion();
 
+        // And the version shown at the top of the user guide
+        $this->syncDocsVersion();
+
         // Stage a clean production vendor/ (no dev tooling) without touching
         // the working vendor/ used for tests. Dev builds keep it as-is.
         $stagedVendor = $type === 'dev' ? null : $this->stageProductionVendor();
@@ -320,6 +323,35 @@ class PluginBuilder
             $this->log("Updated README.md version to {$this->version} ({$badgeCount} badge, {$lineCount} line)");
         } else {
             $this->log("No version badge or **Version:** line in README.md — skipping version sync");
+        }
+    }
+
+    /**
+     * Update the version shown at the top of the user guide
+     * (assets/docs/confur.html) to match the current plugin version.
+     */
+    private function syncDocsVersion(): void
+    {
+        $docFile = $this->pluginDir . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'docs' . DIRECTORY_SEPARATOR . 'confur.html';
+        $content = file_exists($docFile) ? file_get_contents($docFile) : false;
+        if ($content === false) {
+            $this->error("Failed to read assets/docs/confur.html");
+            return;
+        }
+
+        $updated = preg_replace(
+            '/(<span class="version">)[^<]*(?=<)/',
+            '${1}v' . $this->version,
+            $content,
+            1,
+            $count
+        );
+
+        if ($count > 0 && $updated !== null) {
+            file_put_contents($docFile, $updated);
+            $this->log("Updated assets/docs/confur.html version to v{$this->version}");
+        } else {
+            $this->log("No version found in assets/docs/confur.html — skipping guide version sync");
         }
     }
 

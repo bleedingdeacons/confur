@@ -49,6 +49,7 @@ Under the **Questions for Conference** sidebar menu:
 | **Status** | Submission progress per group/committee — who's filed, who hasn't. A registered group's name opens its answer's edit form; an unregistered group's name is not a link. |
 | **Results** | The latest answers grouped for collation. |
 | **Questions** | Administrators set the committees, how many questions each has, and optionally which committee number holds the questions every committee answers together ("All Committees"). "Complete" requires an answer to every question here. Answer pages are built from shortcodes and must be edited to match. |
+| **Help** | Opens the user guide, `assets/docs/confur.html`, in a tab of its own. Update it when a screen it describes changes. |
 
 ### Questions for all committees
 
@@ -161,7 +162,7 @@ php build.php --version=2.12.0      # Override version on the way out
 php build.php --help                # Show all options
 ```
 
-Output lands in `build/confur-production-<version>.zip` (or `-dev-`). On every build the script reads the version from the `Version:` header in `Confur.php`, syncs the `**Version:**` line in this README and the `Stable tag:` line in `readme.txt`, and stamps the build date into `readme.txt` immediately after the `Stable tag:` line.
+Output lands in `build/confur-production-<version>.zip` (or `-dev-`). On every build the script reads the version from the `Version:` header in `Confur.php`, syncs the version in this README and in the user guide (`assets/docs/confur.html`), and stamps the build date into `readme.txt` immediately after the `Stable tag:` line.
 
 ## Testing
 

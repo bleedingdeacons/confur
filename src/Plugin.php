@@ -16,6 +16,7 @@ use Confur\Admin\EmailTemplateAdminPage;
 use Confur\Admin\QuestionSetAdminPage;
 use Confur\Admin\AnswerAdmin;
 use Confur\Admin\ConfurHeadsUp;
+use Confur\Admin\HelpPage;
 use Confur\Logger\HasLogger;
 
 /**
@@ -24,6 +25,9 @@ use Confur\Logger\HasLogger;
 class Plugin
 {
     use HasLogger;
+
+    private const LIST_ANSWERS_TITLE = 'List Answers';
+    private const LIST_ANSWERS_SLUG = 'edit.php?post_type=answer';
 
     private AssetService $assetService;
     private ShortcodeService $shortcodeService;
@@ -35,6 +39,7 @@ class Plugin
     private EmailTemplateAdminPage $emailTemplateAdminPage;
     private QuestionSetAdminPage $questionSetAdminPage;
     private ConfurHeadsUp $confurHeadsUp;
+    private HelpPage $helpPage;
 
     /**
      * Initialize the plugin
@@ -65,6 +70,7 @@ class Plugin
                 $this->confurSettingsAdminPage = new ConfurSettingsAdminPage();
                 $this->emailTemplateAdminPage = new EmailTemplateAdminPage();
                 $this->questionSetAdminPage = new QuestionSetAdminPage();
+                $this->helpPage = new HelpPage();
                 // Registers its own admin hooks in the constructor.
                 new AnswerAdmin();
             } catch (\Exception $e) {
@@ -126,6 +132,7 @@ class Plugin
                 $this->confurSettingsAdminPage->init();
                 $this->emailTemplateAdminPage->init();
                 $this->questionSetAdminPage->init();
+                $this->helpPage->init();
             } catch (\Exception $e) {
                 self::logError('Admin pages could not be initialised', self::exceptionContext($e, true));
                 // Continue - admin pages are not critical for front-end functionality
@@ -161,23 +168,37 @@ class Plugin
         add_submenu_page(
             'confur',                                      // Parent slug
             'List Answers',                                // Page title
-            'List Answers',                                // Menu title
+            self::LIST_ANSWERS_TITLE,                      // Menu title
             'edit_answers',                                // Capability
-            'edit.php?post_type=answer'                    // Menu slug (URL)
+            self::LIST_ANSWERS_SLUG                        // Menu slug (URL)
         );
 
-        // Remove the auto-created "Confur" submenu that duplicates the parent
-        add_action('admin_menu', function () {
-            global $submenu;
-            if (isset($submenu['confur'])) {
-                foreach ($submenu['confur'] as $key => $item) {
-                    if (isset($item[2]) && $item[2] === 'confur') {
-                        unset($submenu['confur'][$key]);
-                        break;
-                    }
-                }
+        add_action('admin_menu', [$this, 'removeDuplicateMenuItems'], 999);
+    }
+
+    /**
+     * Take out the items WordPress adds to the Confur menu by itself:
+     * - "Questions for Conference", which repeats the parent;
+     * - "All Answers", which the answer post type adds because its ACF
+     *   settings put it under this menu. It opens the same screen as
+     *   "List Answers".
+     *
+     * Not remove_submenu_page(): it goes by slug and takes the first match,
+     * which would be List Answers.
+     */
+    public function removeDuplicateMenuItems(): void
+    {
+        global $submenu;
+
+        foreach ($submenu['confur'] ?? [] as $key => $item) {
+            $slug = $item[2] ?? '';
+            $repeatsParent = $slug === 'confur';
+            $repeatsListAnswers = $slug === self::LIST_ANSWERS_SLUG && $item[0] !== self::LIST_ANSWERS_TITLE;
+
+            if ($repeatsParent || $repeatsListAnswers) {
+                unset($submenu['confur'][$key]);
             }
-        }, 999);
+        }
     }
 
     /**

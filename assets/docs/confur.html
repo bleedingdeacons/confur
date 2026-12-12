@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Questions for Conference Help</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="/wp-includes/css/dashicons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #FAFAF8;
+            --surface: #FFFFFF;
+            --border: #E8E5E0;
+            --text: #1A1A18;
+            --text-secondary: #6B6860;
+            --accent: #D97706;
+            --accent-bg: #FEF3C7;
+            --accent-dark: #B45309;
+            --info: #1D4ED8;
+            --info-bg: #DBEAFE;
+            --danger: #DC2626;
+            --danger-bg: #FEE2E2;
+            --success: #16A34A;
+            --success-bg: #DCFCE7;
+            --purple: #7C3AED;
+            --purple-bg: #EDE9FE;
+            --code-bg: #F5F3EF;
+            --nav-width: 280px;
+            --header-height: 64px;
+            --radius: 10px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-height) + 24px); }
+        body {
+            font-family: 'DM Sans', sans-serif; font-size: 16px; line-height: 1.7;
+            color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Header ── */
+        .site-header {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            height: var(--header-height); background: rgba(250,250,248,0.92);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; padding: 0 24px; gap: 16px;
+        }
+        .site-header .logo {
+            display: flex; align-items: center; gap: 10px;
+            font-weight: 700; font-size: 20px; color: var(--text);
+            text-decoration: none; letter-spacing: -0.3px;
+        }
+        .site-header .logo span { color: var(--accent); }
+        .site-header .version {
+            font-size: 12px; font-weight: 500; color: var(--text-secondary);
+            background: var(--code-bg); padding: 2px 8px; border-radius: 6px;
+        }
+        .hamburger {
+            display: none; background: none; border: none; cursor: pointer;
+            width: 36px; height: 36px; flex-shrink: 0;
+            border-radius: 8px; align-items: center; justify-content: center;
+        }
+        .hamburger:hover { background: var(--code-bg); }
+        .hamburger svg { width: 22px; height: 22px; color: var(--text); }
+
+        .site-header .back-link {
+            display: flex; align-items: center; justify-content: center;
+            width: 36px; height: 36px; flex-shrink: 0;
+            border-radius: 8px; text-decoration: none;
+            font-family: 'DM Sans', sans-serif; font-size: 20px; font-weight: 700;
+            color: var(--text); letter-spacing: -0.3px;
+        }
+        .site-header .back-link:hover { background: var(--code-bg); }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            position: fixed; top: var(--header-height); left: 0; bottom: 0;
+            width: var(--nav-width); overflow-y: auto;
+            border-right: 1px solid var(--border);
+            background: var(--bg); padding: 24px 0; z-index: 90;
+        }
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        .nav-section { padding: 0 20px; margin-bottom: 24px; }
+        .nav-section-title {
+            font-size: 11px; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 1px; color: var(--text-secondary); margin-bottom: 8px; padding-left: 12px;
+        }
+        .nav-link {
+            display: block; padding: 6px 12px; border-radius: 8px;
+            color: var(--text-secondary); text-decoration: none;
+            font-size: 14px; font-weight: 400; transition: all 0.15s; line-height: 1.5;
+        }
+        .nav-link:hover { color: var(--text); background: var(--surface); }
+        .nav-link.active { color: var(--accent-dark); background: var(--accent-bg); font-weight: 500; }
+
+        /* ── Main ── */
+        .main {
+            margin-left: var(--nav-width);
+            padding: calc(var(--header-height) + 40px) 48px 80px; max-width: 880px;
+        }
+
+        /* ── Typography ── */
+        h1 { font-size: 36px; font-weight: 700; letter-spacing: -0.8px; line-height: 1.2; margin-bottom: 12px; }
+        h1 .emoji { font-size: 32px; margin-right: 4px; }
+        .subtitle { font-size: 18px; color: var(--text-secondary); font-weight: 400; margin-bottom: 40px; line-height: 1.6; }
+        h2 {
+            font-size: 24px; font-weight: 700; letter-spacing: -0.4px;
+            margin-top: 56px; margin-bottom: 16px; padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+        h2:first-of-type { border-top: none; margin-top: 0; padding-top: 0; }
+        h3 { font-size: 18px; font-weight: 600; margin-top: 32px; margin-bottom: 10px; }
+        p { margin-bottom: 16px; }
+        ul, ol { margin-bottom: 16px; padding-left: 24px; }
+        li { margin-bottom: 6px; }
+
+        /* ── Cards ── */
+        .card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 24px; margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+        .card h3 { margin-top: 0; }
+        .card p:last-child { margin-bottom: 0; }
+
+        /* ── Callouts ── */
+        .callout {
+            border-radius: var(--radius); padding: 16px 20px; margin-bottom: 24px;
+            font-size: 15px; display: flex; gap: 12px; align-items: flex-start; line-height: 1.6;
+        }
+        .callout-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+        .callout.info    { background: var(--info-bg);    border-left: 4px solid var(--info); }
+        .callout.warning { background: var(--accent-bg);  border-left: 4px solid var(--accent); }
+        .callout.danger  { background: var(--danger-bg);  border-left: 4px solid var(--danger); }
+        .callout.success { background: var(--success-bg); border-left: 4px solid var(--success); }
+        .callout.purple  { background: var(--purple-bg);  border-left: 4px solid var(--purple); }
+
+        /* ── Code ── */
+        code {
+            font-family: 'JetBrains Mono', monospace; font-size: 13.5px;
+            background: var(--code-bg); padding: 2px 7px; border-radius: 5px; color: var(--accent-dark);
+        }
+
+        /* ── Steps ── */
+        .steps { counter-reset: step; list-style: none; padding-left: 0; }
+        .steps li {
+            counter-increment: step; padding-left: 44px; position: relative;
+            margin-bottom: 20px; min-height: 32px;
+        }
+        .steps li::before {
+            content: counter(step); position: absolute; left: 0; top: 0;
+            width: 30px; height: 30px; border-radius: 50%;
+            background: var(--accent); color: #fff;
+            font-weight: 700; font-size: 14px;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        /* ── Breadcrumb / path navigation ── */
+        .path {
+            display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px;
+            background: var(--code-bg); border: 1px solid var(--border);
+            border-radius: 8px; padding: 8px 14px; margin-bottom: 20px;
+            font-size: 14px; font-weight: 500;
+        }
+        .path .crumb {
+            color: var(--text);
+        }
+        .path .sep {
+            color: var(--text-secondary); margin: 0 2px;
+        }
+        .path .crumb.final {
+            color: var(--accent-dark); font-weight: 600;
+        }
+
+        /* ── Field reference table ── */
+        .field-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 15px; }
+        .field-table th {
+            text-align: left; padding: 10px 16px; font-weight: 600;
+            border-bottom: 2px solid var(--border); font-size: 13px;
+            text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary);
+        }
+        .field-table td { padding: 10px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+        .field-table td:first-child { width: 38%; }
+        .field-table tr:last-child td { border-bottom: none; }
+        .field-table .field-name { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--accent-dark); font-weight: 500; overflow-wrap: anywhere; }
+        .field-table .req { color: var(--danger); font-size: 12px; font-weight: 700; margin-left: 4px; }
+
+        /* ── Who sees a screen ── */
+        .badge {
+            display: inline-block; padding: 2px 10px; border-radius: 20px;
+            font-size: 13px; font-weight: 600; white-space: nowrap;
+        }
+        .badge-admin        { background: var(--purple-bg); color: var(--purple); }
+        .badge-editor       { background: var(--accent-bg); color: var(--accent-dark); }
+        .badge-everyone     { background: var(--success-bg); color: var(--success); }
+
+        /* ── Status badges: as on the Status screen (assets/admin/status.css) ── */
+        .status-badge {
+            display: inline-block; padding: 4px 12px; border-radius: 12px;
+            font-size: 12px; font-weight: 600; line-height: 1.4; text-transform: uppercase; white-space: nowrap;
+        }
+        .status-completed { background: #d4edda; color: #155724; }
+        .status-draft { background: #fff3cd; color: #856404; }
+        .status-not-started { background: #f8d7da; color: #721c24; }
+        .status-unregistered { background: #f8d7da; color: #721c24; }
+        .status-cancelled { background: #6c757d; color: #ffffff; }
+        .duplicate-indicator {
+            display: inline-block; background: #ff9800; color: #fff;
+            font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 3px;
+        }
+
+        /* ── Status table ── */
+        .status-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 15px; }
+        .status-table th {
+            text-align: left; padding: 10px 16px; font-weight: 600;
+            border-bottom: 2px solid var(--border); font-size: 13px;
+            text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary);
+        }
+        .status-table td { padding: 10px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+        .status-table tr:last-child td { border-bottom: none; }
+
+        /* ── Screen mockup ── */
+        .screen-mock {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); overflow: hidden;
+            margin-bottom: 24px; box-shadow: var(--shadow-sm);
+        }
+        .screen-mock .mock-bar {
+            background: #1D2327; padding: 10px 16px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .screen-mock .mock-bar .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .screen-mock .mock-bar .dot.r { background: #FF5F57; }
+        .screen-mock .mock-bar .dot.y { background: #FFBD2E; }
+        .screen-mock .mock-bar .dot.g { background: #28C940; }
+        .screen-mock .mock-bar .url {
+            flex: 1; background: #2D3748; border-radius: 4px;
+            padding: 4px 10px; font-size: 12px; font-family: 'JetBrains Mono', monospace;
+            color: #A0AEC0;
+        }
+        .screen-mock .mock-body {
+            display: flex; min-height: 200px;
+        }
+        /* WordPress-style dark admin menu. */
+        .screen-mock .mock-sidebar {
+            width: 184px; background: #1d2327; padding: 0; flex-shrink: 0;
+            font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        .screen-mock .mock-sidebar .mock-menu-item {
+            padding: 8px 12px; font-size: 13px; color: #f0f0f1;
+            display: flex; align-items: center; gap: 9px; line-height: 1.3;
+        }
+        .screen-mock .mock-sidebar .mock-menu-item .mock-ico {
+            font-size: 17px; width: 18px; height: 18px; color: #a7aaad; flex-shrink: 0;
+        }
+        .screen-mock .mock-sidebar .mock-menu-item.active .mock-ico,
+        .screen-mock .mock-sidebar .mock-menu-item.parent .mock-ico { color: #fff; }
+        /* Highlighted (current) top-level item — WP blue. */
+        .screen-mock .mock-sidebar .mock-menu-item.active {
+            background: #2271b1; color: #fff; font-weight: 400;
+        }
+        /* The open parent whose submenu is showing — darker panel, white text. */
+        .screen-mock .mock-sidebar .mock-menu-item.parent {
+            background: #2c3338; color: #fff; font-weight: 600;
+        }
+        .screen-mock .mock-sidebar .mock-submenu { background: #2c3338; padding: 4px 0 6px; }
+        .screen-mock .mock-sidebar .mock-sub-item {
+            padding: 5px 12px 5px 37px; font-size: 12px; color: #c3c4c7;
+        }
+        .screen-mock .mock-sidebar .mock-sub-item.active { color: #72aee6; font-weight: 600; }
+        .screen-mock .mock-sidebar .mock-menu-sep {
+            height: 0; border-top: 1px solid #3c434a; margin: 6px 0;
+        }
+        .screen-mock .mock-content {
+            flex: 1; padding: 20px 24px; background: #fff;
+        }
+        .screen-mock .mock-content .mock-title {
+            font-size: 20px; font-weight: 700; margin-bottom: 12px; color: var(--text);
+        }
+        .screen-mock .mock-content .mock-button {
+            display: inline-block; background: #2271B1; color: #fff;
+            padding: 6px 14px; border-radius: 4px; font-size: 13px; font-weight: 500;
+            margin-bottom: 16px;
+        }
+        .screen-mock .mock-content .mock-row {
+            display: flex; gap: 8px; align-items: center;
+            padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+        }
+        .screen-mock .mock-content .mock-row:last-child { border-bottom: none; }
+        .screen-mock .mock-content .mock-row .mock-link { color: #2271B1; font-weight: 500; }
+        .screen-mock .mock-content .mock-row .mock-meta { color: var(--text-secondary); font-size: 12px; }
+        .screen-mock .mock-content .mock-field-label {
+            font-size: 11px; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.5px; color: var(--text-secondary); margin-bottom: 4px; margin-top: 12px;
+        }
+        .screen-mock .mock-content .mock-input {
+            background: #fff; border: 1px solid var(--border); border-radius: 4px;
+            padding: 6px 10px; font-size: 13px; color: var(--text); width: 100%; max-width: 320px;
+        }
+        .screen-mock .mock-content .mock-input.error { border-color: var(--danger); }
+        .screen-mock .mock-content .mock-error-msg {
+            color: var(--danger); font-size: 12px; margin-top: 4px;
+        }
+
+        /* ── Status totals mockup ── */
+        .screen-mock .mock-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        .screen-mock .mock-stats div {
+            flex: 1 1 80px; text-align: center; font-size: 11px; line-height: 1.4;
+            color: var(--text-secondary); border: 1px solid var(--border); border-radius: 6px; padding: 8px 4px;
+        }
+        .screen-mock .mock-stats strong { display: block; font-size: 18px; color: var(--text); }
+
+        /* ── Overlay ── */
+        .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 80; }
+
+        /* ── Responsive ── */
+        @media (max-width: 860px) {
+            .sidebar { transform: translateX(-100%); transition: transform 0.25s ease; box-shadow: var(--shadow-md); }
+            .sidebar.open { transform: translateX(0); }
+            .overlay.visible { display: block; }
+            .hamburger { display: flex; }
+            .main { margin-left: 0; padding: calc(var(--header-height) + 24px) 20px 60px; }
+            h1 { font-size: 28px; } h2 { font-size: 20px; }
+            .screen-mock .mock-body { flex-direction: column; }
+            .screen-mock .mock-sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+            /* The WordPress admin mock stays side-by-side: a dark menu column with
+               the white work area beside it, the way the real admin looks. */
+            .screen-mock.wp-mock .mock-body { flex-direction: row; }
+            .screen-mock.wp-mock .mock-sidebar { width: 150px; border-right: none; border-bottom: none; }
+            .screen-mock.wp-mock .mock-content { background: #fff; }
+        }
+        @media print {
+            .site-header, .sidebar, .hamburger, .overlay { display: none !important; }
+            .main { margin-left: 0; padding: 20px; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="site-header">
+    <a href="#" class="back-link" title="Back to admin" onclick="event.preventDefault(); var params = new URLSearchParams(window.location.search); var backUrl = params.get('back'); if (backUrl) { var w = window.open('', 'confur-admin'); if (w) { w.focus(); } }"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></a>
+    <button class="hamburger" onclick="toggleNav()" aria-label="Toggle navigation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <a href="#" class="logo">
+        <span>Questions for Conference</span>
+    </a>
+    <span class="version">v3.26.2</span>
+</header>
+
+<div class="overlay" onclick="toggleNav()"></div>
+
+<nav class="sidebar" id="sidebar">
+    <div class="nav-section">
+        <div class="nav-section-title">Getting Started</div>
+        <a href="#overview" class="nav-link active">Overview</a>
+        <a href="#logging-in" class="nav-link">Logging In</a>
+        <a href="#menu-structure" class="nav-link">Menu Structure</a>
+        <a href="#dashboard" class="nav-link">Dashboard Widget</a>
+    </div>
+    <div class="nav-section">
+        <div class="nav-section-title">Setting Up</div>
+        <a href="#questions" class="nav-link">Setting the Questions</a>
+        <a href="#allocation" class="nav-link">Allocating Committees</a>
+        <a href="#settings" class="nav-link">Settings</a>
+        <a href="#email-templates" class="nav-link">Email Templates</a>
+    </div>
+    <div class="nav-section">
+        <div class="nav-section-title">Registrations</div>
+        <a href="#status" class="nav-link">Checking Progress</a>
+        <a href="#resend" class="nav-link">Resending the Link</a>
+        <a href="#duplicates" class="nav-link">Duplicate Registrations</a>
+        <a href="#cancel" class="nav-link">Cancelling &amp; Reopening</a>
+        <a href="#block" class="nav-link">Blocking an Address</a>
+    </div>
+    <div class="nav-section">
+        <div class="nav-section-title">Answers</div>
+        <a href="#answer-sheet" class="nav-link">What Groups See</a>
+        <a href="#list-answers" class="nav-link">Listing &amp; Editing Answers</a>
+        <a href="#results" class="nav-link">Reading the Results</a>
+        <a href="#copying" class="nav-link">Copying &amp; Printing</a>
+    </div>
+    <div class="nav-section">
+        <div class="nav-section-title">Reference</div>
+        <a href="#badges" class="nav-link">Status Badges</a>
+        <a href="#shortcodes" class="nav-link">Shortcodes</a>
+        <a href="#troubleshooting" class="nav-link">Troubleshooting</a>
+    </div>
+</nav>
+
+<main class="main">
+
+    <!-- ══════════════════════════ GETTING STARTED ══════════════════════════ -->
+
+    <section id="overview">
+        <h1>Questions for Conference</h1>
+        <p class="subtitle">Step-by-step directions for collecting groups' answers to the conference questions: setting the questions, following registrations, and reading the results.</p>
+
+        <div class="card">
+            <h3>What is Confur?</h3>
+            <p>Confur gives groups one place to answer the conference questions, and region representatives one place to read the answers. It works in four stages:</p>
+            <ol class="steps" style="margin-bottom:0;">
+                <li><strong>A group registers</strong> on the website, choosing its name and giving an email address. Two groups can register together.</li>
+                <li><strong>Confur emails the group a private link</strong> to its own answer sheet.</li>
+                <li><strong>The group answers</strong>, saving drafts as it goes, and presses Save Complete when every question is answered.</li>
+                <li><strong>Region reps read the answers</strong> on the Results screen, sorted by committee and question.</li>
+            </ol>
+        </div>
+
+        <div class="callout warning">
+            <span class="callout-icon">⚠️</span>
+            <div><strong>Handle personal details with care.</strong> The Status screen shows group contacts' names and telephone numbers, and the Results screen shows registration emails. Use only what you need, and do not share it outside the system.</div>
+        </div>
+    </section>
+
+    <section id="logging-in">
+        <h2>Logging In</h2>
+        <ol class="steps">
+            <li>Go to your site's WordPress login page, typically <code>yoursite.org/wp-admin</code>.</li>
+            <li>Enter your username and password, and click <strong>Log In</strong>.</li>
+            <li>Look for <strong>Questions for Conference</strong> in the left-hand menu. Which screens you see under it depends on your account.</li>
+        </ol>
+        <div class="callout info">
+            <span class="callout-icon">💡</span>
+            <div>Groups do not log in. They reach their answer sheet from the link in their confirmation email.</div>
+        </div>
+    </section>
+
+    <section id="menu-structure">
+        <h2>Menu Structure</h2>
+        <p>Everything is under the <strong>Questions for Conference</strong> menu:</p>
+
+        <div class="screen-mock wp-mock">
+            <div class="mock-bar">
+                <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+                <div class="url">yoursite.org/wp-admin/</div>
+            </div>
+            <div class="mock-body">
+                <div class="mock-sidebar wp-side">
+                    <div class="mock-menu-item"><span class="mock-ico dashicons dashicons-dashboard"></span> Dashboard</div>
+                    <div class="mock-menu-sep"></div>
+                    <div class="mock-menu-item parent"><span class="mock-ico dashicons dashicons-format-chat"></span> Questions for Conference</div>
+                    <div class="mock-submenu">
+                        <div class="mock-sub-item">List Answers</div>
+                        <div class="mock-sub-item active">Status</div>
+                        <div class="mock-sub-item">Results</div>
+                        <div class="mock-sub-item">Settings</div>
+                        <div class="mock-sub-item">Email Templates</div>
+                        <div class="mock-sub-item">Questions</div>
+                        <div class="mock-sub-item">Help</div>
+                    </div>
+                    <div class="mock-menu-sep"></div>
+                    <div class="mock-menu-item"><span class="mock-ico dashicons dashicons-admin-page"></span> Pages</div>
+                </div>
+                <div class="mock-content">
+                    <div class="mock-title">Status</div>
+                    <div class="mock-row"><span class="mock-link">Monday Night Group</span><span class="status-badge status-completed">Completed</span></div>
+                    <div class="mock-row"><span class="mock-link">Riverside and Hilltop</span><span class="status-badge status-draft">Draft</span></div>
+                    <div class="mock-row"><span class="mock-link">Early Risers</span><span class="status-badge status-not-started">Not Started</span></div>
+                    <div class="mock-row"><span>Saturday Steps</span><span class="status-badge status-unregistered">Unregistered</span></div>
+                </div>
+            </div>
+        </div>
+
+        <table class="status-table">
+            <thead><tr><th>Screen</th><th>What it is for</th><th>Who sees it</th></tr></thead>
+            <tbody>
+            <tr><td><strong>List Answers</strong></td><td>Every registration in a sortable list. Open one to see or correct it, or cancel several at once.</td><td><span class="badge badge-editor">Answer editors</span></td></tr>
+            <tr><td><strong>Status</strong></td><td>Every group: who has registered, how far they have got, and how to contact them.</td><td><span class="badge badge-editor">Answer editors</span></td></tr>
+            <tr><td><strong>Results</strong></td><td>The answers themselves, by committee and question, ready to copy or print.</td><td><span class="badge badge-everyone">Anyone with a login</span></td></tr>
+            <tr><td><strong>Settings</strong></td><td>Email addresses, the blocked list, duplicate detection and email delivery.</td><td><span class="badge badge-admin">Administrators</span></td></tr>
+            <tr><td><strong>Email Templates</strong></td><td>The wording of the emails Confur sends.</td><td><span class="badge badge-admin">Administrators</span></td></tr>
+            <tr><td><strong>Questions</strong></td><td>The committees, and how many questions each has.</td><td><span class="badge badge-admin">Administrators</span></td></tr>
+            <tr><td><strong>Help</strong></td><td>This guide.</td><td><span class="badge badge-everyone">Anyone with a login</span></td></tr>
+            </tbody>
+        </table>
+        <p>An <em>answer editor</em> is anyone whose account has the <code>edit_answers</code> permission. Administrators have it already.</p>
+    </section>
+
+    <section id="dashboard">
+        <h2>Dashboard Widget</h2>
+        <p>The WordPress Dashboard, the first screen after logging in, has a widget called <strong>Questions for Conference - Recent Activity (24hrs)</strong>. It lists the groups that saved answers in the last 24 hours, under each committee and question.</p>
+        <ul>
+            <li>Click a group's name to go to that question on the Results screen.</li>
+            <li>Click a committee's heading to fold it away.</li>
+            <li>Click <strong>Refresh</strong> to check for new answers without reloading the page.</li>
+        </ul>
+    </section>
+
+    <!-- ══════════════════════════ SETTING UP ══════════════════════════ -->
+
+    <section id="questions">
+        <h2>Setting the Questions</h2>
+        <div class="path"><span class="crumb">Questions for Conference</span><span class="sep">›</span><span class="crumb final">Questions</span></div>
+        <p>Do this once, at the start of each cycle. Confur needs to know which committees there are and how many questions each has, because a group can only mark its answers complete when every one is answered.</p>
+        <ol class="steps">
+            <li>Go to <strong>Questions for Conference › Questions</strong>.</li>
+            <li>For each committee, enter its number and how many questions it has. The two blank rows at the bottom are for adding committees. Save to get two more.</li>
+            <li>If some questions are for every committee to answer together, select <strong>All Committees</strong> on that row. Otherwise choose <em>No questions for all committees</em>.</li>
+            <li>Click <strong>Save Questions</strong>.</li>
+            <li>Update the answer page to match. Each question needs its own <code>[answer]</code> shortcode. See <a href="#shortcodes">Shortcodes</a>.</li>
+        </ol>
+        <table class="field-table">
+            <thead><tr><th>Field</th><th>What to enter</th></tr></thead>
+            <tbody>
+            <tr><td><span class="field-name">Committee</span></td><td>The committee's number. Each can appear only once.</td></tr>
+            <tr><td><span class="field-name">Questions</span></td><td>How many questions it has. Enter 0 to remove the committee.</td></tr>
+            <tr><td><span class="field-name">All Committees</span></td><td>The committee that holds the questions everyone answers. It is called "All Committees" instead of its number wherever it appears.</td></tr>
+            <tr><td><span class="field-name">Answer fields</span></td><td>For information: the fields the answers are stored in, such as <code>c1_a1</code> for committee 1, question 1.</td></tr>
+            </tbody>
+        </table>
+        <div class="callout danger"><span class="callout-icon">⛔</span><div><strong>The page and this screen must agree.</strong> If this screen counts a question that has no answer box on the page, no group can ever complete. Check both before registration opens.</div></div>
+        <div class="callout info"><span class="callout-icon">💡</span><div>Removing a question does not delete answers already given to it. They stay on the Results screen, and stop counting towards Complete.</div></div>
+    </section>
+
+    <section id="allocation">
+        <h2>Allocating Committees</h2>
+        <div class="path"><span class="crumb">Groups</span><span class="sep">›</span><span class="crumb final">[Group name]</span><span class="sep">›</span><span class="crumb final">Allocation</span></div>
+        <p>You can give each group a committee to start with, so that every committee gets some answers even if groups run out of time. This is optional.</p>
+        <ol class="steps">
+            <li>Click <strong>Groups</strong> in the main WordPress menu, and open the group.</li>
+            <li>In the <strong>Allocation</strong> box, enter the <strong>Committee</strong> number.</li>
+            <li>Click <strong>Update</strong>.</li>
+        </ol>
+        <p>The confirmation email then says "To start, your group has been allocated Committee: 3". The answer sheet says so too, if the page uses <code>[allocated_committee]</code>.</p>
+        <div class="callout warning"><span class="callout-icon">⚠️</span><div><strong>Allocate before groups register.</strong> The allocation is included in the email sent when a group registers. <strong>Resend Email</strong> on the Status screen sends the link without it.</div></div>
+    </section>
+
+    <section id="settings">
+        <h2>Settings</h2>
+        <div class="path"><span class="crumb">Questions for Conference</span><span class="sep">›</span><span class="crumb final">Settings</span></div>
+        <p>Change what you need, then click <strong>Save Settings</strong> at the bottom.</p>
+        <table class="field-table">
+            <thead><tr><th>Setting</th><th>What it does</th></tr></thead>
+            <tbody>
+            <tr><td><span class="field-name">Registration Reply Email</span><span class="req">*</span></td><td>The address confirmation and thank-you emails come from. Replies go here.</td></tr>
+            <tr><td><span class="field-name">Support Email</span><span class="req">*</span></td><td>The address problem emails come from. It also gets a blind copy of every email Confur sends.</td></tr>
+            <tr><td><span class="field-name">Email Blocked List</span></td><td>Addresses that may not register, one per line. See <a href="#block">Blocking an Address</a>.</td></tr>
+            <tr><td><span class="field-name">Delete registration posts from blocked email addresses</span></td><td>Whether a blocked address's attempt is deleted for good, or kept without going ahead. Off to begin with.</td></tr>
+            <tr><td><span class="field-name">Enable duplicate registration detection</span></td><td>Catches a group registering twice. Off to begin with. See <a href="#duplicates">Duplicate Registrations</a>.</td></tr>
+            <tr><td><span class="field-name">Send Confur's emails through sendmail</span></td><td>How emails leave the server. Leave it on unless your web host says the server has no sendmail. It makes no difference on a site that sends email through SMTP.</td></tr>
+            </tbody>
+        </table>
+        <div class="callout warning"><span class="callout-icon">⚠️</span><div><strong>Reset to Defaults</strong> replaces both email addresses and all three options at once. It leaves the blocked list alone. <strong>Clear Blocked List</strong> empties that.</div></div>
+    </section>
+
+    <section id="email-templates">
+        <h2>Email Templates</h2>
+        <div class="path"><span class="crumb">Questions for Conference</span><span class="sep">›</span><span class="crumb final">Email Templates</span></div>
+        <table class="status-table">
+            <thead><tr><th>Email</th><th>When it is sent</th></tr></thead>
+            <tbody>
+            <tr><td><strong>Registration Confirmation</strong></td><td>When a group registers, when a repeat registration is caught, and when you press Resend Email.</td></tr>
+            <tr><td><strong>Answers Complete</strong></td><td>Each time a group saves its answers as Complete.</td></tr>
+            <tr><td><strong>Registration Blocked</strong></td><td>When a blocked address tries to register.</td></tr>
+            </tbody>
+        </table>
+        <ol class="steps">
+            <li>Go to <strong>Questions for Conference › Email Templates</strong>.</li>
+            <li>Edit the <strong>Subject Line</strong> and <strong>Email Body</strong>. Leave the placeholders as they are, curly brackets included. Confur replaces each one when it sends the email.</li>
+            <li>Click <strong>Save All Templates</strong>.</li>
+        </ol>
+        <table class="field-table">
+            <thead><tr><th>Placeholder</th><th>Becomes</th></tr></thead>
+            <tbody>
+            <tr><td><span class="field-name">{{MeetingName}}</span></td><td>The group's name, or both names for two groups answering together. Works in the first two emails. The rest of this list is for the confirmation email only.</td></tr>
+            <tr><td><span class="field-name">{{Url}}</span></td><td>The private link to the group's answer sheet.</td></tr>
+            <tr><td><span class="field-name">{{AllocationNotice}}</span></td><td>The committee the group was allocated, or nothing.</td></tr>
+            <tr><td><span class="field-name">{{RegistrationStatus}}</span></td><td>A note saying the group has already registered, or nothing. The screen does not list this one, but it is in the standard wording. Keep it.</td></tr>
+            </tbody>
+        </table>
+        <div class="callout danger"><span class="callout-icon">⛔</span><div><strong>Never remove <code>{{Url}}</code></strong> from the confirmation email. Without it, groups have no way to reach their answer sheet.</div></div>
+        <p><strong>Reset to Default</strong> under a template brings back its original wording. Your changes to that template cannot be recovered afterwards.</p>
+    </section>
+
+    <!-- ══════════════════════════ REGISTRATIONS ══════════════════════════ -->
+
+    <section id="status">
+        <h2>Checking Progress</h2>
+        <div class="path"><span class="crumb">Questions for Conference</span><span class="sep">›</span><span class="crumb final">Status</span></div>
+        <p>The Status screen lists every group with an active meeting, registered groups first. Use it to see who has not registered or finished, and to find a contact to chase.</p>
+
+        <div class="screen-mock">
+            <div class="mock-bar">
+                <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+                <div class="url">Questions for Conference › Status</div>
+            </div>
+            <div class="mock-body">
+                <div class="mock-content">
+                    <div class="mock-stats">
+                        <div><strong>48</strong>Total Groups</div>
+                        <div><strong>22</strong>Registered</div>
+                        <div><strong>26</strong>Unregistered</div>
+                        <div><strong>9</strong>Completed</div>
+                        <div><strong>8</strong>Draft</div>
+                        <div><strong>4</strong>Not Started</div>
+                        <div><strong>1</strong>Cancelled</div>
+                    </div>
+                    <div class="mock-row"><span class="mock-link">Early Risers</span><span class="status-badge status-not-started">Not Started</span><span class="mock-meta">Last saved: Not Started</span></div>
+                    <div class="mock-row"><span class="mock-link">Monday Night Group</span><span class="status-badge status-completed">Completed</span><span class="mock-meta">Last saved: Monday, March 2, 2026 8:15 PM</span></div>
+                    <div class="mock-row"><span>Saturday Steps</span><span class="status-badge status-unregistered">Unregistered</span><span class="mock-meta">Last saved: -</span></div>
+                </div>
+            </div>
+        </div>
+
+        <ul>
+            <li>The <strong>boxes at the top</strong> are the totals.</li>
+            <li>Click a <strong>registered group's name</strong> to open its answers for editing. An unregistered group has none, so its name is not a link.</li>
+            <li>Click an <strong>email address or telephone number</strong> to write or call.</li>
+            <li>To hide cancelled registrations, click <strong>Screen Options</strong> at the top right and untick <strong>Show Cancellations</strong>. Confur remembers your choice. The totals still count them.</li>
+        </ul>
+        <p>See <a href="#badges">Status Badges</a> for what each status means.</p>
+    </section>
+
+    <section id="resend">
+        <h2>Resending the Link</h2>
+        <div class="path"><span class="crumb">Questions for Conference</span><span class="sep">›</span><span class="crumb final">Status</span><span class="sep">›</span><span class="crumb final">Resend Email</span></div>
+        <p>Use this when a group has lost its confirmation email.</p>
+        <ol class="steps">
+            <li>Go to <strong>Questions for Conference › Status</strong> and find the group.</li>
+            <li>Check that the <strong>Registration Email</strong> is right. If it is not, click the group's name, correct the <strong>Email</strong> field and click <strong>Update</strong>.</li>
+            <li>Click <strong>Resend Email</strong> and confirm.</li>
+        </ol>
+        <div class="callout purple"><span class="callout-icon">🔒</span><div><strong>The link is the key.</strong> Anyone with a group's link can read and change its answers. Send it only to the group's registered address.</div></div>
+    </section>
+
+    <section id="duplicates">
+        <h2>Duplicate Registrations</h2>
+        <div class="path"><span class="crumb">Questions for Conference</span><span class="sep">›</span><span class="crumb final">Status</span></div>
+        <p>Two registrations are duplicates when they have the same email address and the same group, or the same pair of groups in either order. The Status screen warns about them at the top, and marks each one <span class="duplicate-indicator">DUPLICATE</span>.</p>
+        <ol class="steps">
+            <li>Compare the <strong>Status</strong> and <strong>Last Saved</strong> columns to see which registration the group is using. Click the name to check its answers.</li>
+            <li>Click <strong>Cancel</strong> beside the one that is <em>not</em> in use, and confirm.</li>
+            <li>Click <strong>Resend Email</strong> beside the one you kept, so the group has the right link.</li>
+        </ol>
+        <div class="callout success"><span class="callout-icon">✓</span><div><strong>Stop them happening.</strong> Switch on <strong>Enable duplicate registration detection</strong> in <a href="#settings">Settings</a>. A repeat registration then goes to the bin, and the group is sent its existing link again.</div></div>
+        <div class="callout info"><span class="callout-icon">💡</span><div>The same group registered with <em>different</em> email addresses is not treated as a duplicate. Both appear on the Status screen, so look out for a group listed twice.</div></div>
+    </section>
+
+    <section id="cancel">
+        <h2>Cancelling and Reopening</h2>
+        <div class="path"><span class="crumb">Questions for Conference</span><span class="sep">›</span><span class="crumb final">List Answers</span></div>
+        <p>Cancelling closes a group's answer sheet. The answers are kept, but they are no longer listed on the Results screen and the group can no longer change them.</p>
+        <h3>Cancel one or more registrations</h3>
+        <ol class="steps">
+            <li>Go to <strong>Questions for Conference › List Answers</strong>.</li>
+            <li>Tick each registration to cancel.</li>
+            <li>In <strong>Bulk actions</strong>, choose <strong>Mark as Cancelled</strong> and click <strong>Apply</strong>.</li>
+        </ol>
+        <h3>Reopen a cancelled registration</h3>
+        <ol class="steps">
+            <li>In <strong>List Answers</strong>, click the registration's title.</li>
+            <li>Change <strong>State</strong> from Cancelled to <strong>Draft</strong>.</li>
+            <li>Click <strong>Update</strong>. The group's original link works again.</li>
+        </ol>
+        <div class="callout warning"><span class="callout-icon">⚠️</span><div><strong>It happens straight away.</strong> Mark as Cancelled does not ask you to confirm, and the group is not told. Let them know yourself.</div></div>
+    </section>
+
+    <section id="block">
+        <h2>Blocking an Address</h2>
+        <div class="path"><span class="crumb">Questions for Conference</span><span class="sep">›</span><span class="crumb final">Settings</span><span class="sep">›</span><span class="crumb final">Email Blocked List</span></div>
+        <p>If someone keeps registering who should not, block their email address.</p>
+        <ol class="steps">
+            <li>Go to <strong>Questions for Conference › Settings</strong>.</li>
+            <li>Under <strong>Email Blocked List</strong>, add the address on a line of its own.</li>
+            <li>Click <strong>Save Settings</strong>.</li>
+        </ol>
+        <p>From then on, registering from that address does not go ahead, and the person is sent the <strong>Registration Blocked</strong> email instead. Registrations they have already made are not affected. <a href="#cancel">Cancel</a> those separately.</p>
+    </section>
+
+    <!-- ══════════════════════════ ANSWERS ══════════════════════════ -->
+
+    <section id="answer-sheet">
+        <h2>What Groups See</h2>
+        <p>It helps to know what a group sees, because most questions you are asked will be about its answer sheet.</p>
+        <ol class="steps">
+            <li><strong>The sheet opens unstarted.</strong> Members can read the questions and make notes, but the answer boxes are hidden.</li>
+            <li><strong>One person presses Start.</strong> The sheet asks "Are you the nominated person adding your group's responses?" Choosing Yes shows the answer boxes, from then on and on every device.</li>
+            <li><strong>They type the answers and press Save Draft.</strong> They can save as often as they like, and come back later with the same link.</li>
+            <li><strong>They press Save Complete.</strong> The button works only when every question has an answer. The group is then sent a thank-you email.</li>
+        </ol>
+        <div class="card">
+            <h3>Things groups often ask</h3>
+            <p><strong>Can we change an answer after completing?</strong> Yes. Change it, press <strong>Save Draft</strong>, then press <strong>Save Complete</strong> again.</p>
+            <p><strong>Who can see our notes?</strong> Nobody else. Notes stay in the browser they were typed in. They are not saved to the website, and do not appear on another device.</p>
+            <p><strong>Why does it say the answers are already open?</strong> The sheet opens in one tab at a time, so that two copies do not save over each other. Carry on in the other tab, or close it.</p>
+            <p><strong>Have we lost unsaved answers?</strong> Probably not. They are kept in that browser until they are saved, so open the link again on the same device.</p>
+        </div>
+    </section>
+
+    <section id="list-answers">
+        <h2>Listing and Editing Answers</h2>
+        <div class="path"><span class="crumb">Questions for Conference</span><span class="sep">›</span><span class="crumb final">List Answers</span></div>
+        <p>List Answers shows every registration with its <strong>Status</strong>, <strong>Email</strong> and <strong>Last Updated</strong>. Click a column heading to sort by it, or use the search box to find a group.</p>
+        <ol class="steps">
+            <li>Click the registration's title to open it.</li>
+            <li>Make your correction.</li>
+            <li>Click <strong>Update</strong>.</li>
+        </ol>
+        <table class="field-table">
+            <thead><tr><th>Field</th><th>What it holds</th></tr></thead>
+            <tbody>
+            <tr><td><span class="field-name">Group</span></td><td>The group that registered.</td></tr>
+            <tr><td><span class="field-name">Fellow Group</span></td><td>The second group, when two answer together.</td></tr>
+            <tr><td><span class="field-name">Email</span></td><td>Where the link and the thank-you email are sent.</td></tr>
+            <tr><td><span class="field-name">Committee 1 Answer 1…</span></td><td>The answers, one box per question.</td></tr>
+            <tr><td><span class="field-name">Updated</span></td><td>When the group last saved. Leave this alone.</td></tr>
+            <tr><td><span class="field-name">Completed</span></td><td>When the group completed. Leave this alone.</td></tr>
+            <tr><td><span class="field-name">State</span></td><td>Not Started, Draft, Complete or Cancelled.</td></tr>
+            </tbody>
+        </table>
+        <div class="callout warning"><span class="callout-icon">⚠️</span><div><strong>These are the group's words.</strong> Ask the group to make its own changes where you can. If you must edit here, check nobody has the answer sheet open, as their next save will overwrite yours.</div></div>
+    </section>
+
+    <section id="results">
+        <h2>Reading the Results</h2>
+        <div class="path"><span class="crumb">Questions for Conference</span><span class="sep">›</span><span class="crumb final">Results</span></div>
+        <p>The Results screen shows every saved answer from groups at <strong>Draft</strong> or <strong>Complete</strong>. It has three parts:</p>
+        <div class="card"><h3>Navigation</h3><p>Every committee and question. Click one to jump to its answers.</p></div>
+        <div class="card"><h3>Answers</h3><p>The answers, by committee and then question. Each shows the group, whether it is a draft or complete, when it was last updated, and the registration email.</p></div>
+        <div class="card"><h3>Coverage</h3><p>A table of how many responses each question has, with the average, shortest and longest word counts. Use it to spot questions that need more attention.</p></div>
+        <div class="callout info"><span class="callout-icon">💡</span><div>The page shows the answers as they were when you opened it. The time is at the top. Click <strong>Refresh</strong> for the latest.</div></div>
+    </section>
+
+    <section id="copying">
+        <h2>Copying and Printing</h2>
+        <div class="path"><span class="crumb">Questions for Conference</span><span class="sep">›</span><span class="crumb final">Results</span></div>
+        <table class="status-table">
+            <thead><tr><th>Button</th><th>What it does</th></tr></thead>
+            <tbody>
+            <tr><td><strong>📋 Copy Committee 1</strong></td><td>Copies every answer for that committee.</td></tr>
+            <tr><td><strong>Copy All Answers 1</strong></td><td>Copies every group's answer to that one question.</td></tr>
+            <tr><td><strong>Print Report</strong></td><td>Prints the page. Choose <em>Save as PDF</em> in the print window to keep a copy.</td></tr>
+            </tbody>
+        </table>
+        <p>After copying, paste into Word, Google Docs or an email as usual.</p>
+        <div class="callout warning"><span class="callout-icon">⚠️</span><div><strong>Check before you share.</strong> The printed report includes each group's registration email.</div></div>
+    </section>
+
+    <!-- ══════════════════════════ REFERENCE ══════════════════════════ -->
+
+    <section id="badges">
+        <h2>Status Badges</h2>
+        <table class="status-table">
+            <thead><tr><th>Badge</th><th>Meaning</th><th>What to do</th></tr></thead>
+            <tbody>
+            <tr><td><span class="status-badge status-unregistered">Unregistered</span></td><td>The group has not registered.</td><td>Contact the group and point it to the registration page.</td></tr>
+            <tr><td><span class="status-badge status-not-started">Not Started</span></td><td>Registered, but nobody has pressed Start.</td><td>Check the group received its link. Resend it if not.</td></tr>
+            <tr><td><span class="status-badge status-draft">Draft</span></td><td>Started, with or without some answers saved.</td><td>Nothing, unless the deadline is close.</td></tr>
+            <tr><td><span class="status-badge status-completed">Completed</span></td><td>Every question is answered, and the group pressed Save Complete.</td><td>Nothing.</td></tr>
+            <tr><td><span class="status-badge status-cancelled">Cancelled</span></td><td>Closed from this admin. Its answers are not listed in the Results.</td><td>Nothing, unless it was a mistake. See <a href="#cancel">Reopening</a>.</td></tr>
+            </tbody>
+        </table>
+        <p>List Answers and the edit form say <em>Complete</em> where the Status screen says <em>Completed</em>. They mean the same thing.</p>
+    </section>
+
+    <section id="shortcodes">
+        <h2>Shortcodes</h2>
+        <p>The answer page is built from shortcodes: short codes in square brackets that Confur replaces with the real thing. You only need these if you edit that page.</p>
+
+        <h3>The answer sheet</h3>
+        <table class="field-table">
+            <thead><tr><th>Shortcode</th><th>What it displays</th></tr></thead>
+            <tbody>
+            <tr><td><span class="field-name">[header]</span></td><td>The group's name as a heading.</td></tr>
+            <tr><td><span class="field-name">[allocated_committee]</span></td><td>The committee the group was allocated, if any.</td></tr>
+            <tr><td><span class="field-name">[progress_table]</span></td><td>Progress for each committee. Give it a full-width row.</td></tr>
+            <tr><td><span class="field-name">[control position="top"]</span></td><td>The Start, Save Draft and Save Complete buttons.</td></tr>
+            <tr><td><span class="field-name">[status position="top"]</span></td><td>The notice that there are unsaved changes.</td></tr>
+            <tr><td><span class="field-name">[start_answers label="Start"]</span></td><td>An extra Start button, anywhere on the page.</td></tr>
+            <tr><td><span class="field-name">[start_committee number="1"]</span></td><td>Begins a committee's section. End it with <code>[end_committee]</code>.</td></tr>
+            <tr><td><span class="field-name">[question number="1" committee="1"]</span></td><td>A question.</td></tr>
+            <tr><td><span class="field-name">[answer committee="1" question="1"]</span></td><td>An answer box, with a Notes box under it.</td></tr>
+            </tbody>
+        </table>
+
+        <h3>For any page</h3>
+        <table class="field-table">
+            <thead><tr><th>Shortcode</th><th>What it displays</th></tr></thead>
+            <tbody>
+            <tr><td><span class="field-name">[days_remaining end_date="2027-03-31"]</span></td><td>A countdown to the deadline.</td></tr>
+            <tr><td><span class="field-name">[step number="1"]</span></td><td>An AA Step, with a link to its PDF.</td></tr>
+            <tr><td><span class="field-name">[tradition number="1"]</span></td><td>An AA Tradition, with a link to its PDF.</td></tr>
+            <tr><td><span class="field-name">[concept number="1"]</span></td><td>An AA Concept, with a link to its PDF.</td></tr>
+            <tr><td><span class="field-name">[pdf_link url="…" page="12"]Link[/pdf_link]</span></td><td>A link to a PDF, opening at the page given.</td></tr>
+            <tr><td><span class="field-name">[open_new_link href="…"]Link[/open_new_link]</span></td><td>A link that opens in a new tab.</td></tr>
+            <tr><td><span class="field-name">[open_email address="…" subject="…"]Text[/open_email]</span></td><td>A link that starts an email.</td></tr>
+            </tbody>
+        </table>
+        <div class="callout info"><span class="callout-icon">💡</span><div>Confur's shortcodes are switched off while the Divi Visual Builder is open, so you will see the codes themselves. They work normally on the finished page.</div></div>
+    </section>
+
+    <section id="troubleshooting">
+        <h2>Troubleshooting</h2>
+
+        <div class="card">
+            <h3>A group did not get its email</h3>
+            <p>Find the group on the Status screen and check the registration email for typing mistakes. Click <strong>Resend Email</strong>, and ask the group to look in its junk folder.</p>
+            <p>If no group is getting emails, check whether the Support Email address is receiving its copies. If it is not, ask the site administrator to look at <strong>Email Delivery</strong> in Settings.</p>
+        </div>
+
+        <div class="card">
+            <h3>A group cannot type its answers</h3>
+            <p>If the sheet has no answer boxes, nobody has pressed <strong>Start</strong> yet. If it says "This registration has been cancelled", <a href="#cancel">reopen it</a>.</p>
+        </div>
+
+        <div class="card">
+            <h3>Save Complete is greyed out</h3>
+            <p>At least one question has no answer. The progress table shows which committee it is in. If the group has nothing to say on a question, it can type "No comment".</p>
+            <p>The button is also greyed out after a completed sheet is changed. Press <strong>Save Draft</strong> first.</p>
+        </div>
+
+        <div class="card">
+            <h3>Save Complete saves a draft instead</h3>
+            <p>A message says how many questions still need an answer. If every box on the page is filled in, the page is missing a question that the <strong>Questions</strong> screen counts. See <a href="#questions">Setting the Questions</a>.</p>
+        </div>
+
+        <div class="card">
+            <h3>A group is missing from the Status screen</h3>
+            <p>Only groups with an active meeting are listed, even if they have registered. Check the group's meetings are active. Its registration is still in <strong>List Answers</strong>.</p>
+            <p>If the registration was cancelled, check <strong>Show Cancellations</strong> is ticked in Screen Options.</p>
+        </div>
+
+        <div class="card">
+            <h3>A group's answers are missing from the Results</h3>
+            <p>Check its status. Results leaves out the answers of cancelled registrations, and of groups that have not saved yet. Click <strong>Refresh</strong> if the group saved after you opened the page.</p>
+        </div>
+
+        <div class="card">
+            <h3>A screen is missing from the menu</h3>
+            <p>Your account may not have permission for it. See <a href="#menu-structure">Menu Structure</a> for who sees what, and ask the site administrator if you need more.</p>
+            <p>If the whole <strong>Questions for Conference</strong> menu is missing, the administrator should check that Confur, Unity and TSML for Unity are all active under <strong>Plugins</strong>.</p>
+        </div>
+    </section>
+
+</main>
+
+<script>
+    function toggleNav() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.querySelector('.overlay').classList.toggle('visible');
+    }
+
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    function updateActiveLink() {
+        let current = '';
+        const scrollY = window.scrollY + 100;
+        sections.forEach(s => { if (s.offsetTop <= scrollY) current = s.getAttribute('id'); });
+        navLinks.forEach(l => {
+            l.classList.remove('active');
+            if (l.getAttribute('href') === '#' + current) l.classList.add('active');
+        });
+    }
+
+    window.addEventListener('scroll', updateActiveLink, { passive: true });
+    updateActiveLink();
+</script>
+
+</body>
+</html>
