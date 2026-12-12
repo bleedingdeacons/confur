@@ -87,7 +87,7 @@ class AnswerShortcode
         $notes = sprintf(
             '<label class="answer-note" for="n_%1$s" style="display: block; margin: 12px 0 4px; font-size: 16px;">Notes</label>'
             . '<textarea class="answer-note" id="n_%1$s" data-confur-note="%1$s" '
-            . 'style="display: block; width: 100%%; height: 6em; box-sizing: border-box; padding: 4px;" '
+            . 'style="display: block; width: 100%%; height: 12em; box-sizing: border-box; padding: 4px;" '
             . 'placeholder="Your notes on this question. Kept on this device only, never sent or shared."></textarea>',
             esc_attr($name)
         );
