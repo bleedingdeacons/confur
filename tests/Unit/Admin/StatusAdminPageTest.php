@@ -892,14 +892,23 @@ describe('the screen', function () {
         );
     });
 
-    it("links a registered group's name to its public answer page", function () {
+    it("links a registered group's name to the answer's edit form", function () {
         ($this->seedGroup)(500, 'Monday Group');
         ($this->seedRegistration)(1, 500);
-        Functions\when('get_permalink')->alias(static fn (int $id): string => "https://example.test/answer/{$id}/");
 
         $html = captureOutput(fn () => $this->page->renderAdminPage());
 
-        expect($html)->toMatch('~<a href="https://example\.test/answer/1/" target="_blank">\s*Monday Group\s*</a>~');
+        expect($html)->toMatch('~<a href="[^"]*/wp-admin/post\.php\?post=1&[^"]*action=edit">\s*Monday Group\s*</a>~');
+    });
+
+    it('shows a registered group without a link to a user who may not edit its answer', function () {
+        ($this->seedGroup)(500, 'Monday Group');
+        ($this->seedRegistration)(1, 500);
+        Functions\when('get_edit_post_link')->justReturn(null);
+
+        $html = captureOutput(fn () => $this->page->renderAdminPage());
+
+        expect($html)->toMatch('~<td class="answer-name">\s*Monday Group\s*</td>~');
     });
 
     it('warns about duplicates and offers a cancel button', function () {
@@ -973,55 +982,17 @@ describe('groups from Unity', function () {
             ->and($row['time'])->toBe('19:00, 20:30');
     });
 
-    // TSML groups have no public page, so the name links to a meeting.
-    it("links a group to its first meeting, not the group's own page", function () {
+    it('shows an unregistered group as a plain name, with no link', function () {
         $this->groups[] = new GroupStub(
             id: 602,
-            title: 'Two Meeting Group',
-            meetings: [
-                new MeetingStub(id: 1, url: 'https://example.test/meetings/monday', day: 1, time: '19:00', state: 'publish'),
-                new MeetingStub(id: 2, url: 'https://example.test/meetings/thursday', day: 4, time: '20:30', state: 'publish'),
-            ],
+            title: 'Linkless Group',
+            meetings: [new MeetingStub(id: 1, url: 'https://example.test/meetings/monday', day: 1, time: '19:00', state: 'publish')],
             link: 'https://example.test/groups/602',
         );
 
-        expect(statusMeetingsData($this->page)[0]['meeting_url'])->toBe('https://example.test/meetings/monday');
-
         $html = captureOutput(fn () => $this->page->renderAdminPage());
 
-        expect($html)->toContain('href="https://example.test/meetings/monday"')
-            ->and($html)->not->toContain('https://example.test/meetings/thursday')
-            ->and($html)->not->toContain('https://example.test/groups/602');
-    });
-
-    it('skips a first meeting with no URL for the next one that has one', function () {
-        $this->groups[] = new GroupStub(
-            id: 603,
-            title: 'Patchy Group',
-            meetings: [
-                new MeetingStub(id: 1, day: 1, time: '19:00', state: 'publish'),
-                new MeetingStub(id: 2, url: 'https://example.test/meetings/second', day: 4, time: '20:30', state: 'publish'),
-            ],
-        );
-
-        expect(statusMeetingsData($this->page)[0]['meeting_url'])->toBe('https://example.test/meetings/second');
-    });
-
-    it('shows the name of a group whose meetings have no URL without a link', function () {
-        $this->groups[] = new GroupStub(
-            id: 604,
-            title: 'Linkless Group',
-            meetings: [new MeetingStub(id: 1, day: 1, time: '19:00', state: 'publish')],
-            link: 'https://example.test/groups/604',
-        );
-
-        expect(statusMeetingsData($this->page)[0]['meeting_url'])->toBe('');
-
-        $html = captureOutput(fn () => $this->page->renderAdminPage());
-
-        expect($html)->toContain('Linkless Group')
-            ->and($html)->not->toContain('https://example.test/groups/604')
-            ->and($html)->not->toMatch('/<a [^>]*>\s*Linkless Group\s*<\/a>/');
+        expect($html)->toMatch('~<td class="answer-name">\s*Linkless Group\s*</td>~');
     });
 
     it('hides groups with no active meetings, and leaves them out of the totals', function () {

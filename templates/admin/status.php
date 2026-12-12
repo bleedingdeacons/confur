@@ -88,19 +88,16 @@
                 ?>
                 <tr class="<?php echo esc_attr($rowClass); ?>">
                     <td class="answer-name">
-                        <?php if ($row['is_registered']) : ?>
-                            <a href="<?php echo esc_url($row['answer_url']); ?>" target="_blank">
-                                <?php echo esc_html($row['name']); ?>
-                            </a>
-                            <?php if ($isDuplicate) : ?>
-                                <span class="duplicate-indicator">DUPLICATE</span>
-                            <?php endif; ?>
-                        <?php elseif ($row['meeting_url'] !== '') : ?>
-                            <a href="<?php echo esc_url($row['meeting_url']); ?>" target="_blank">
+                        <?php // Only a registration has a form to open; an unregistered group is just its name. ?>
+                        <?php if ($row['edit_url'] !== '') : ?>
+                            <a href="<?php echo esc_url($row['edit_url']); ?>">
                                 <?php echo esc_html($row['name']); ?>
                             </a>
                         <?php else : ?>
                             <?php echo esc_html($row['name']); ?>
+                        <?php endif; ?>
+                        <?php if ($isDuplicate) : ?>
+                            <span class="duplicate-indicator">DUPLICATE</span>
                         <?php endif; ?>
                     </td>
                     <td>
