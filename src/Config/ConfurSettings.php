@@ -23,7 +23,7 @@ class ConfurSettings
         'registration_reply' => 'conference@aa-bristol.org',
         'support' => 'support@aa-bristol.org',
         'delete_blocked_posts' => false,
-        'enable_duplicate_detection' => false,
+        'enable_duplicate_detection' => true,
         'send_via_sendmail' => true,
     ];
 
@@ -102,6 +102,9 @@ class ConfurSettings
     /**
      * Check if duplicate registration detection is enabled
      *
+     * On unless it has been switched off, including on a site whose settings
+     * were saved before the option existed.
+     *
      * @return bool True if duplicate detection is enabled, false otherwise
      */
     public static function isDuplicateDetectionEnabled(): bool
@@ -137,8 +140,8 @@ class ConfurSettings
             'registration_reply' => sanitize_email(trim($settings['registration_reply'] ?? '')),
             'support' => sanitize_email(trim($settings['support'] ?? '')),
             'delete_blocked_posts' => !empty($settings['delete_blocked_posts']),
-            'enable_duplicate_detection' => !empty($settings['enable_duplicate_detection']),
-            // On by default, so a caller that does not mention it leaves it on.
+            // On by default, so a caller that does not mention them leaves them on.
+            'enable_duplicate_detection' => (bool) ($settings['enable_duplicate_detection'] ?? self::DEFAULTS['enable_duplicate_detection']),
             'send_via_sendmail' => (bool) ($settings['send_via_sendmail'] ?? self::DEFAULTS['send_via_sendmail']),
         ];
 

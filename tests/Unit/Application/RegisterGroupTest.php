@@ -132,9 +132,30 @@ describe('a repeat registration', function () {
         expect($this->trashedPostIds())->toBe([6])
             ->and($to)->toBe('GROUP@example.org')
             ->and($url)->toBe(get_permalink(50))
-            ->and($isDuplicate)->toBeTrue()
-            ->and(WpState::$updatedPosts)->toBe([]);
+            ->and($isDuplicate)->toBeTrue();
     });
+
+    // The form plugin titles the post "<form> submission, <date>", and its slug
+    // could be guessed. Both matter once the post is seen in the bin or restored.
+    it('is in the bin under its group\'s name, with an unguessable slug', function () {
+        ($this->service)(['duplicateDetection' => true])->register(6);
+
+        expect(WpState::$updatedPosts)->toHaveCount(1)
+            ->and(WpState::$posts[6]->post_title)->toBe('Monday Group')
+            ->and(WpState::$posts[6]->post_name)->toMatch('/^[0-9a-f]{16}_monday_group$/')
+            ->and(WpState::$posts[6]->post_status)->toBe('trash')
+            ->and(WpState::$posts[50]->post_name)->toBe('existing');
+    });
+
+    it('goes through as new when the earlier one is private or in the bin', function (string $status) {
+        WpState::$posts[50]->post_status = $status;
+        WpState::$postStatuses[50] = $status;
+
+        ($this->service)(['duplicateDetection' => true])->register(6);
+
+        expect(WpState::$postStatuses[6])->toBe('publish')
+            ->and($this->mailer->calls('sendConfirmation')[0][4])->toBeFalse();
+    })->with(['private', 'trash']);
 
     it('goes through as new when duplicate detection is off', function () {
         ($this->service)()->register(6);
