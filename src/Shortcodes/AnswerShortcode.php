@@ -13,6 +13,16 @@ use Confur\Storage\AnswerStore;
  */
 class AnswerShortcode
 {
+    public const PROGRESS_STYLE_HANDLE = 'confur-progress';
+
+    /**
+     * Six equal columns, or fewer when a sixth of the width is too narrow for
+     * a column's text (8em holds "All Committees"); the rest flow onto the
+     * next row. In :where(), so any theme or Divi rule overrides it.
+     */
+    public const PROGRESS_CSS = ':where(.confur-progress){display:grid;'
+        . 'grid-template-columns:repeat(auto-fill,minmax(max(8em,(100% - 5em)/6),1fr));gap:.75em 1em}';
+
     private AnswerRepository $answerRepository;
 
     public function __construct()
@@ -181,7 +191,8 @@ class AnswerShortcode
     }
 
     /**
-     * Generate header
+     * Generate header: the registered group's name, or both names for a pair.
+     * Renders nothing without a group, rather than an empty heading.
      *
      * @return string Rendered HTML
      */
@@ -190,10 +201,11 @@ class AnswerShortcode
         $groupId = AnswerStore::normalizePostId(get_field(Constants::GROUP_FIELD));
         $fellowGroupId = AnswerStore::normalizePostId(get_field(Constants::FELLOW_GROUP_FIELD));
 
-        return sprintf(
-            '<h2>Answers from %s</h2>',
-            esc_html($groupId !== null ? RegisterGroup::groupName($groupId, $fellowGroupId) : '')
-        );
+        if ($groupId === null) {
+            return '';
+        }
+
+        return sprintf('<h2>%s</h2>', esc_html(RegisterGroup::groupName($groupId, $fellowGroupId)));
     }
 
     /**
@@ -226,7 +238,18 @@ class AnswerShortcode
     }
 
     /**
-     * Generate progress table
+     * Register the progress table's built-in style. It is only printed on a
+     * page that renders [progress_table], which enqueues it.
+     */
+    public static function registerStyle(): void
+    {
+        wp_register_style(self::PROGRESS_STYLE_HANDLE, false, [], CONFUR_VERSION);
+        wp_add_inline_style(self::PROGRESS_STYLE_HANDLE, self::PROGRESS_CSS);
+    }
+
+    /**
+     * Generate progress table: one column per committee, six to a row, and
+     * fewer where the page is too narrow for six (see PROGRESS_CSS).
      *
      * @return string Rendered HTML
      */
@@ -234,19 +257,20 @@ class AnswerShortcode
     {
         $questions = QuestionSet::current();
 
-        $html = '<div id="progress">';
-        $html .= '<table><tbody>';
+        wp_enqueue_style(self::PROGRESS_STYLE_HANDLE);
 
-        // One row per committee; the client fills in each s_cN cell.
+        $html = '<div id="progress" class="confur-progress">';
+
+        // One column per committee; the client fills in each s_cN value.
         foreach ($questions->committees() as $committee) {
             $html .= sprintf(
-                '<tr><td><a href="#g_c%1$d" class="status-link"><strong>%2$s</a></strong></td><td class="value" id="s_c%1$d">Not Started</td></tr>',
+                '<div class="confur-progress-item"><a href="#g_c%1$d" class="status-link"><strong>%2$s</strong></a><div class="value" id="s_c%1$d">Not Started</div></div>',
                 $committee,
                 esc_html($questions->committeeLabel($committee))
             );
         }
 
-        $html .= '</tbody></table></div>';
+        $html .= '</div>';
 
         return $html;
     }

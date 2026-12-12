@@ -2,8 +2,10 @@
 
 namespace Tests\Unit\Shortcodes;
 
+use BleedingDeacons\WpMocks\WpState;
 use Brain\Monkey\Functions;
 use Confur\Repositories\AnswerRepository;
+use Confur\Services\ShortcodeService;
 use Confur\Shortcodes\AnswerShortcode;
 use Mockery;
 
@@ -221,10 +223,17 @@ it('generates the end of a committee', function () {
     expect($result)->toEqual('</div>');
 });
 
-it('generates a header with a single meeting', function () {
-    // get_the_title mock returns "Post Title {id}" so the header will include that
-    $result = $this->shortcode->generateHeader();
-    expect($result)->toContain('<h2>', 'Answers from', '</h2>');
+it('generates a header of just the group name', function () {
+    Functions\when('get_field')->alias(fn (string $name) => $name === 'group' ? 500 : null);
+    Functions\when('get_the_title')->justReturn('Monday Group');
+
+    expect($this->shortcode->generateHeader())->toBe('<h2>Monday Group</h2>');
+});
+
+it('generates no header without a group', function () {
+    Functions\when('get_field')->justReturn(null);
+
+    expect($this->shortcode->generateHeader())->toBe('');
 });
 
 it('renders nothing for the retired configure_form shortcode', function () {
@@ -244,7 +253,9 @@ it('generates the status', function () {
 it('generates the progress table', function () {
     $result = $this->shortcode->generateProgressTable();
 
-    expect($result)->toContain('<div id="progress">', '<table><tbody>');
+    expect($result)->toContain('<div id="progress" class="confur-progress">')
+        ->not->toContain('<table')
+        ->and(substr_count($result, 'class="confur-progress-item"'))->toBe(7);
 
     // Check for all 6 committees
     for ($i = 1; $i <= 6; $i++) {
@@ -254,6 +265,23 @@ it('generates the progress table', function () {
     // Check for "All Committees" row
     expect($result)->toContain('All Committees', 'id="s_c7"')
         ->toContain('Not Started');
+});
+
+it('enqueues the progress style only when the table renders', function () {
+    expect(WpState::$enqueued)->toBe([]);
+
+    $this->shortcode->generateProgressTable();
+
+    expect(WpState::$enqueued)->toBe([['fn' => 'wp_enqueue_style', 'handle' => AnswerShortcode::PROGRESS_STYLE_HANDLE]]);
+});
+
+it('registers the progress style with the shortcodes', function () {
+    (new ShortcodeService())->registerShortcodes();
+
+    expect(WpState::$enqueued)->toContain(
+        ['fn' => 'wp_register_style', 'handle' => AnswerShortcode::PROGRESS_STYLE_HANDLE],
+        ['fn' => 'wp_add_inline_style', 'handle' => AnswerShortcode::PROGRESS_STYLE_HANDLE]
+    );
 });
 
 it('builds the progress table from the question set', function () {
