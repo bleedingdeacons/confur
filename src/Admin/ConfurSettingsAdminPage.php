@@ -117,6 +117,8 @@ class ConfurSettingsAdminPage
             }
         } else {
             // Regular update - sanitize POST data first
+            // Unslashed, or an apostrophe in the name would be saved as \'.
+            $sender_name = isset($_POST['sender_name']) ? sanitize_text_field(wp_unslash($_POST['sender_name'])) : '';
             $registration_reply = isset($_POST['registration_reply_email']) ? sanitize_text_field($_POST['registration_reply_email']) : '';
             $support = isset($_POST['support_email']) ? sanitize_text_field($_POST['support_email']) : '';
             $delete_blocked_posts = isset($_POST['delete_blocked_posts']) ? true : false;
@@ -124,6 +126,7 @@ class ConfurSettingsAdminPage
             $send_via_sendmail = isset($_POST['send_via_sendmail']) ? true : false;
 
             $settings = [
+                    'sender_name' => $sender_name,
                     'registration_reply' => $registration_reply,
                     'support' => $support,
                     'delete_blocked_posts' => $delete_blocked_posts,

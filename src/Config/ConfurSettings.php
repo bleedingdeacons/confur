@@ -18,8 +18,12 @@ class ConfurSettings
     // Option name for storing email blocklist
     private const BLOCKLIST_OPTION_NAME = 'confur_email_blocklist';
 
-    // Default email addresses
+    /** The name Confur's emails come from until an administrator changes it. */
+    public const DEFAULT_SENDER_NAME = 'Bristol and District Intergroup';
+
+    // Default settings
     private const DEFAULTS = [
+        'sender_name' => self::DEFAULT_SENDER_NAME,
         'registration_reply' => 'conference@aa-bristol.org',
         'support' => 'support@aa-bristol.org',
         'delete_blocked_posts' => false,
@@ -64,6 +68,32 @@ class ConfurSettings
         }
 
         return false;
+    }
+
+    /**
+     * Get the name Confur's emails come from
+     *
+     * Never blank: without a name, wp_mail() calls the sender "WordPress".
+     *
+     * @return string Sender name
+     */
+    public static function getSenderName(): string
+    {
+        $settings = self::getAll();
+        return self::sanitizeSenderName($settings['sender_name']);
+    }
+
+    /**
+     * Clean a sender name for use in a From header, or the default if nothing is left
+     *
+     * Angle brackets and double quotes are removed because they delimit the
+     * name and address in that header.
+     */
+    private static function sanitizeSenderName(mixed $name): string
+    {
+        $name = is_string($name) ? sanitize_text_field(str_replace(['<', '>', '"'], '', $name)) : '';
+
+        return $name !== '' ? $name : self::DEFAULT_SENDER_NAME;
     }
 
     /**
@@ -137,6 +167,7 @@ class ConfurSettings
     {
         // Sanitize email addresses - use trim and sanitize_email
         $sanitized = [
+            'sender_name' => self::sanitizeSenderName($settings['sender_name'] ?? ''),
             'registration_reply' => sanitize_email(trim($settings['registration_reply'] ?? '')),
             'support' => sanitize_email(trim($settings['support'] ?? '')),
             'delete_blocked_posts' => !empty($settings['delete_blocked_posts']),

@@ -45,6 +45,7 @@ function validSettingsForm(): array
 {
     return [
         'confur_settings_nonce'    => SETTINGS_NONCE,
+        'sender_name'              => 'Example Intergroup',
         'registration_reply_email' => 'conference@example.org',
         'support_email'            => 'support@example.org',
     ];
@@ -142,11 +143,30 @@ describe('saving settings', function () {
         expect($redirect)->toContain('page=confur-settings', 'updated=1');
 
         $saved = WpState::$options[SETTINGS_OPTION];
-        expect($saved['registration_reply'])->toBe('conference@example.org')
+        expect($saved['sender_name'])->toBe('Example Intergroup')
+            ->and($saved['registration_reply'])->toBe('conference@example.org')
             ->and($saved['support'])->toBe('support@example.org')
             ->and($saved['delete_blocked_posts'])->toBeTrue()
             ->and($saved['enable_duplicate_detection'])->toBeTrue()
             ->and($saved['send_via_sendmail'])->toBeTrue();
+    });
+
+    // WordPress adds slashes to $_POST, which would otherwise be saved.
+    it('saves an apostrophe in the sender name as typed', function () {
+        Functions\when('wp_unslash')->alias(stripslashes(...));
+        $_POST = ['sender_name' => "St Mary\\'s Intergroup"] + validSettingsForm();
+
+        settingsSubmissionRedirect($this->page);
+
+        expect(WpState::$options[SETTINGS_OPTION]['sender_name'])->toBe("St Mary's Intergroup");
+    });
+
+    it('saves the default sender name when it is left blank', function () {
+        $_POST = ['sender_name' => ' '] + validSettingsForm();
+
+        settingsSubmissionRedirect($this->page);
+
+        expect(WpState::$options[SETTINGS_OPTION]['sender_name'])->toBe('Bristol and District Intergroup');
     });
 
     // Unticked checkboxes are absent from $_POST rather than sent as "0", so
@@ -272,6 +292,7 @@ describe('the screen', function () {
 
         foreach (
             [
+            'sender_name',
             'registration_reply_email',
             'support_email',
             'email_blocklist',

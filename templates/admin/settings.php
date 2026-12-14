@@ -47,6 +47,24 @@
                 <tbody>
                 <tr>
                     <th scope="row">
+                        <label for="sender_name">Sender Name</label>
+                    </th>
+                    <td>
+                        <input
+                                type="text"
+                                id="sender_name"
+                                name="sender_name"
+                                value="<?php echo esc_attr($settings['sender_name']); ?>"
+                                class="regular-text"
+                                required
+                        />
+                        <p class="description">
+                            Name shown as the sender of every email Confur sends.
+                        </p>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">
                         <label for="registration_reply_email">Registration Reply Email</label>
                     </th>
                     <td>
@@ -87,6 +105,7 @@
             <div class="confur-defaults-box">
                 <h3>Default Values</h3>
                 <ul>
+                    <li><strong>Sender Name:</strong> <?php echo esc_html($defaults['sender_name']); ?></li>
                     <li><strong>Registration Reply:</strong> <?php echo esc_html($defaults['registration_reply']); ?></li>
                     <li><strong>Support:</strong> <?php echo esc_html($defaults['support']); ?></li>
                 </ul>

@@ -22,6 +22,7 @@ beforeEach(function () {
     $this->mailer = new Mailer(new Settings(
         registrationReplyEmail: 'reply@example.org',
         supportEmail: 'support@example.org',
+        senderName: 'Example Intergroup',
     ));
 
     $this->lastMail = fn (): array => end(WpState::$mail) ?: [];
@@ -32,7 +33,7 @@ it('sends HTML from the given address, blind-copied to support', function () {
 
     $sent = ($this->lastMail)();
     expect($sent['to'])->toBe('a@b.com')
-        ->and($sent['headers'])->toContain('Content-Type: text/html; charset=UTF-8', 'Bcc: support@example.org', 'From: from@b.com')
+        ->and($sent['headers'])->toContain('Content-Type: text/html; charset=UTF-8', 'Bcc: support@example.org', 'From: Example Intergroup <from@b.com>')
         ->and(WpState::$logs)->toBe([]);
 });
 
@@ -115,7 +116,7 @@ describe('the registration confirmation', function () {
     it('comes from the registration reply address', function () {
         $this->mailer->sendConfirmation('a@b.com', 'Group', 'http://x/a');
 
-        expect(($this->lastMail)()['headers'])->toContain('From: reply@example.org')
+        expect(($this->lastMail)()['headers'])->toContain('From: Example Intergroup <reply@example.org>')
             ->and(($this->lastMail)()['subject'])->toBe('Confirmed');
     });
 
@@ -137,12 +138,12 @@ describe('the completion thanks', function () {
         expect($this->mailer->sendCompletion('bad', 'Group'))->toBeFalse();
     });
 
-    it('thanks the group from the Region Representatives', function () {
+    it('thanks the group from the registration reply address', function () {
         expect($this->mailer->sendCompletion('a@b.com', 'Group'))->toBeTrue();
 
         $sent = ($this->lastMail)();
         expect($sent['message'])->toContain('Thanks Group')
-            ->and($sent['headers'])->toContain('From: Region Representatives <reply@example.org>');
+            ->and($sent['headers'])->toContain('From: Example Intergroup <reply@example.org>');
     });
 
     it('falls back to the bundled template file', function () {
@@ -164,7 +165,7 @@ describe('the blocked-registration notice', function () {
 
         $sent = ($this->lastMail)();
         expect(strtolower($sent['message']))->toContain('blocked')
-            ->and($sent['headers'])->toContain('From: support@example.org');
+            ->and($sent['headers'])->toContain('From: Example Intergroup <support@example.org>');
     });
 });
 
@@ -177,7 +178,7 @@ it('sends a registration error as escaped text from support', function () {
     $sent = ($this->lastMail)();
     expect($sent['subject'])->toBe('Error: X')
         ->and($sent['message'])->toBe('<p>Something &lt;went&gt; wrong</p>')
-        ->and($sent['headers'])->toContain('From: support@example.org');
+        ->and($sent['headers'])->toContain('From: Example Intergroup <support@example.org>');
 });
 
 it('builds itself from the saved settings', function () {
@@ -188,5 +189,19 @@ it('builds itself from the saved settings', function () {
 
     Mailer::fromOptions()->sendRegistrationError('a@b.com', 'Error', 'Message');
 
-    expect(($this->lastMail)()['headers'])->toContain('From: saved-support@example.org');
+    // Saved before the sender name existed, so it is the default one.
+    expect(($this->lastMail)()['headers'])->toContain('From: Bristol and District Intergroup <saved-support@example.org>');
 });
+
+it('sends under the saved sender name', function (mixed $saved, string $expected) {
+    WpState::$options['confur_email_settings'] = ['support' => 's@example.org', 'sender_name' => $saved];
+
+    Mailer::fromOptions()->sendRegistrationError('a@b.com', 'Error', 'Message');
+
+    expect(($this->lastMail)()['headers'])->toContain('From: ' . $expected . ' <s@example.org>');
+})->with([
+    'a name'                         => ['Devon Intergroup', 'Devon Intergroup'],
+    // wp_mail() would call a nameless sender "WordPress".
+    'blank'                          => ['  ', 'Bristol and District Intergroup'],
+    'characters that end the name'   => ['"Devon" <Intergroup>', 'Devon Intergroup'],
+]);

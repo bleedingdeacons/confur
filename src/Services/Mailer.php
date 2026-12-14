@@ -32,13 +32,15 @@ class Mailer
 
     /**
      * Send an HTML email, blind-copied to the support address.
+     *
+     * @param string $from The address it comes from; the name shown with it is the sender name setting.
      */
     public function send(string $recipient, string $from, string $subject, string $body): bool
     {
         $headers = [
             'Content-Type: text/html; charset=UTF-8',
             'Bcc: ' . $this->settings->supportEmail,
-            'From: ' . $from,
+            'From: ' . $this->settings->senderName . ' <' . $from . '>',
         ];
 
         $isSent = $this->deliver($recipient, $subject, $body, $headers);
@@ -165,7 +167,7 @@ class Mailer
 
         return $this->send(
             $recipient,
-            'Region Representatives <' . $this->settings->registrationReplyEmail . '>',
+            $this->settings->registrationReplyEmail,
             EmailTemplateAdminPage::getSubject('AnswersComplete'),
             $this->renderTemplate('AnswersComplete', ['MeetingName' => sanitize_text_field($groupName)])
         );
