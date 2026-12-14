@@ -112,7 +112,19 @@ spl_autoload_register(function ($class) {
 
 // Grant the administrator role the answer capabilities. Plugin::activate()
 // existed but was never hooked up, so on a fresh install nothing granted them.
-register_activation_hook(__FILE__, [\Confur\Plugin::class, 'activate']);
+register_activation_hook(__FILE__, function () {
+    // Confur\Plugin logs through Unity, so it cannot be loaded without it.
+    if (!class_exists('Unity\\Plugin')) {
+        deactivate_plugins(plugin_basename(__FILE__));
+        wp_die(
+            esc_html__('Confur requires the Unity and TSML for Unity plugins to be installed and activated.', 'confur'),
+            esc_html__('Plugin Activation Error', 'confur'),
+            ['back_link' => true]
+        );
+    }
+
+    \Confur\Plugin::activate();
+});
 
 // Unity is required: groups (registrations' `group` / `fellow_group`) come
 // from its GroupRepository, which TSML for Unity binds. Confur boots on

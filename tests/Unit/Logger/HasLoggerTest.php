@@ -14,6 +14,9 @@ beforeEach(function () {
     $this->logger = new class {
         use HasLogger;
     };
+
+    // Unity's trait keeps the channel it found for the life of the class.
+    (new \ReflectionProperty($this->logger, 'loggerChannel'))->setValue(null, null);
 });
 
 describe('with Sentinel', function () {
@@ -28,6 +31,8 @@ describe('with Sentinel', function () {
 
         expect(WpState::$logs[0][1])->toBe($level);
     })->with([
+        ['logEmergency', 'emergency'],
+        ['logAlert', 'alert'],
         ['logCritical', 'critical'],
         ['logError', 'error'],
         ['logWarning', 'warning'],

@@ -5,20 +5,16 @@ declare(strict_types=1);
 namespace Confur\Logger;
 
 /**
- * Logs through Sentinel's shared logger (the mu-plugin Sentinel deploys),
- * on one channel, `confur`, so every line names the plugin on Sentinel's log
- * screen and Monitor's error alerts can be scoped to it.
+ * Unity's logger, on one channel, `confur`, so every line names the plugin on
+ * Sentinel's log screen and Monitor's error alerts can be scoped to it.
  *
- * A local copy of the suite's HasLogger (Amber, Fellowship, Beacon) with two
- * deliberate differences:
+ * It adds two things to Unity's:
  *
  * - **It falls back to error_log() when Sentinel is absent**, rather than
  *   dropping the message. Confur does not require Sentinel, and before this
  *   trait every one of these messages went to the PHP error log; a site
  *   without Sentinel keeps them there.
- * - **The channel is not cached.** wp_log() already memoises channels, so the
- *   cache saved nothing, and without it a test can switch the logger off
- *   between cases.
+ * - exceptionContext(), for a caught exception.
  *
  * Messages and context are written to Sentinel's table and shown on its
  * admin screen, and anything at `error` or above can be pushed to Monitor.
@@ -27,47 +23,11 @@ namespace Confur\Logger;
  */
 trait HasLogger
 {
-    public const LOG_CHANNEL = 'confur';
+    use \Unity\Logger\HasLogger;
 
-    public static function log(): ?\Sentinel_Log_Channel
+    protected static function logChannel(): string
     {
-        return function_exists('wp_log') ? wp_log(self::LOG_CHANNEL) : null;
-    }
-
-    /** @param array<string, mixed> $context */
-    public static function logCritical(string $message, array $context = []): void
-    {
-        self::write('critical', $message, $context);
-    }
-
-    /** @param array<string, mixed> $context */
-    public static function logError(string $message, array $context = []): void
-    {
-        self::write('error', $message, $context);
-    }
-
-    /** @param array<string, mixed> $context */
-    public static function logWarning(string $message, array $context = []): void
-    {
-        self::write('warning', $message, $context);
-    }
-
-    /** @param array<string, mixed> $context */
-    public static function logNotice(string $message, array $context = []): void
-    {
-        self::write('notice', $message, $context);
-    }
-
-    /** @param array<string, mixed> $context */
-    public static function logInfo(string $message, array $context = []): void
-    {
-        self::write('info', $message, $context);
-    }
-
-    /** @param array<string, mixed> $context */
-    public static function logDebug(string $message, array $context = []): void
-    {
-        self::write('debug', $message, $context);
+        return 'confur';
     }
 
     /**
@@ -88,23 +48,9 @@ trait HasLogger
     }
 
     /** @param array<string, mixed> $context */
-    private static function write(string $level, string $message, array $context): void
+    protected static function logWithoutSentinel(string $level, string $message, array $context): void
     {
-        $channel = self::log();
-
-        if ($channel !== null) {
-            match ($level) {
-                'critical' => $channel->critical($message, $context),
-                'error' => $channel->error($message, $context),
-                'warning' => $channel->warning($message, $context),
-                'notice' => $channel->notice($message, $context),
-                'info' => $channel->info($message, $context),
-                default => $channel->debug($message, $context),
-            };
-            return;
-        }
-
-        $line = sprintf('[%s] %s: %s', self::LOG_CHANNEL, strtoupper($level), $message);
+        $line = sprintf('[%s] %s: %s', self::logChannel(), strtoupper($level), $message);
 
         if ($context !== []) {
             $line .= ' ' . (json_encode($context, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR) ?: '');
