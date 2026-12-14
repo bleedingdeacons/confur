@@ -22,6 +22,7 @@ final readonly class Settings
         public bool $duplicateDetection = true,
         public array $blocklist = [],
         public bool $sendViaSendmail = true,
+        public string $senderName = ConfurSettings::DEFAULT_SENDER_NAME,
     ) {
     }
 
@@ -35,6 +36,7 @@ final readonly class Settings
             duplicateDetection: ConfurSettings::isDuplicateDetectionEnabled(),
             blocklist: array_values(array_map('strval', ConfurSettings::getBlocklist())),
             sendViaSendmail: ConfurSettings::shouldSendViaSendmail(),
+            senderName: ConfurSettings::getSenderName(),
         );
     }
 

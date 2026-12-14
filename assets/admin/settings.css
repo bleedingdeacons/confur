@@ -19,6 +19,7 @@
 .confur-form-table td {
     padding: 15px 0;
 }
+.confur-form-table input[type='text'],
 .confur-form-table input[type='email'] {
     width: 100%;
     max-width: 400px;

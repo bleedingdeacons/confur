@@ -134,6 +134,8 @@ Without Sentinel the same lines go to the PHP error log, prefixed `[confur]`. Ne
 
 ## Email delivery
 
+Confur's emails come from **Sender Name** on **Questions for Conference → Settings**, "Bristol and District Intergroup" until it is changed. The name covers Confur's own emails only.
+
 Confur sends its emails through the server's `sendmail` rather than PHP's `mail()`, which can crash the PHP process on PHP 8.6: the registration is saved, then the visitor gets a bare 500 with nothing logged. Only Confur's own emails are affected, and a site that sends through SMTP keeps doing so. Switch it off with **Send Confur's emails through sendmail** on **Questions for Conference → Settings**, for example on a server with no sendmail.
 
 ## Upgrading saved times (one-off)
