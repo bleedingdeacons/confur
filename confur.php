@@ -4,7 +4,7 @@
  * Plugin Name: Confur
  * Plugin URI:
  * Description: Automated collation of answers to questions for conference.
- * Version: 3.29.1
+ * Version: 3.30.0
  * Requires at least: 6.0
  * Requires PHP: 8.5
  * Requires Plugins: unity, tsml-for-unity
