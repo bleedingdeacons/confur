@@ -70,6 +70,13 @@ define('CONFUR_VERSION', $confur_plugin_data['Version']);
 define('CONFUR_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('CONFUR_PLUGIN_URL', plugin_dir_url(__FILE__));
 
+// Composer's autoloader, which the production build ships in vendor/. It
+// supplies Scribe, the library Confur logs through.
+$confur_autoloader = CONFUR_PLUGIN_DIR . 'vendor/autoload.php';
+if (file_exists($confur_autoloader)) {
+    require_once $confur_autoloader;
+}
+
 // Autoloader with exception handling
 spl_autoload_register(function ($class) {
     try {
